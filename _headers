@@ -20,3 +20,6 @@
 /skin-demo/*
   ! Permissions-Policy
   Permissions-Policy: camera=(self), microphone=(), geolocation=(), payment=(), usb=(), serial=(), bluetooth=()
+  # Always revalidate: a 4-hour cached copy kept old terms on phones after rev18 went live (12-07).
+  ! Cache-Control
+  Cache-Control: no-cache

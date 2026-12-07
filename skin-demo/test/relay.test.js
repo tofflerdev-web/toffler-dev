@@ -6,7 +6,8 @@ import { handle, pickAnalysis } from "../../functions/api/skin-scan.js";
 import { PROFILES } from "../mock-data.js";
 
 const KEY = "TEST-KEY-NOT-REAL-123";
-const ENV = { SCANSKIN_API_KEY: KEY };
+const ENV = { SCANSKIN_API_KEY: KEY, TURNSTILE_SECRET: "TS-SECRET-NOT-REAL" };
+let human; // siteverify answer
 const ORIGIN = "https://toffler.dev";
 const B64 = "A".repeat(400);
 const GOOD = `{"image":"data:image/jpeg;base64,${B64}"}`;
@@ -21,13 +22,21 @@ beforeEach(() => {
     quota: { scansUsed: 1, scansLimit: 500, scansRemaining: 499 },
     engineMeta: { version: "2.1.0", calibration: "c", modules: ["m"], imageQuality: { qualityConfidence: 0.9, underEyeObstructed: false, faceWidthPx: 1000 } },
   } }), { status: 200, headers: { "X-Upstream-Secret-Header": "nope" } });
-  globalThis.fetch = async (url, init) => { upstream.push({ url, init }); return next(); };
+  human = true;
+  globalThis.fetch = async (url, init) => {
+    if (String(url).includes("challenges.cloudflare.com")) {
+      const f = init.body;
+      assert.equal(f.get("secret"), "TS-SECRET-NOT-REAL");
+      return new Response(JSON.stringify({ success: human && f.get("response") === "good-token" }));
+    }
+    upstream.push({ url, init }); return next();
+  };
 });
 afterEach(() => { globalThis.fetch = realFetch; });
 
 const req = (body = GOOD, headers = {}, method = "POST") => new Request(`${ORIGIN}/api/skin-scan`, {
   method, body: method === "POST" ? body : undefined,
-  headers: { Origin: ORIGIN, "Content-Type": "application/json", ...headers },
+  headers: { Origin: ORIGIN, "Content-Type": "application/json", "X-Turnstile-Token": "good-token", ...headers },
 });
 const json = async (res) => JSON.parse(await res.text());
 
@@ -100,11 +109,11 @@ test("photo rejection passes short reasons through; other upstream errors become
 });
 
 test("upstream timeout or broken answer fails closed", async () => {
-  globalThis.fetch = async () => { throw new Error("timeout"); };
+  globalThis.fetch = async (url) => { if (String(url).includes("challenges")) return new Response('{"success":true}'); throw new Error("timeout"); };
   assert.equal((await handle(req(), ENV)).status, 504);
-  globalThis.fetch = async () => new Response("not json", { status: 200 });
+  globalThis.fetch = async (url) => String(url).includes("challenges") ? new Response('{"success":true}') : new Response("not json", { status: 200 });
   assert.equal((await handle(req(), ENV)).status, 502);
-  globalThis.fetch = async () => new Response(JSON.stringify({ success: true, data: { analysis: { metrics: {} } } }), { status: 200 });
+  globalThis.fetch = async (url) => String(url).includes("challenges") ? new Response('{"success":true}') : new Response(JSON.stringify({ success: true, data: { analysis: { metrics: {} } } }), { status: 200 });
   assert.equal((await handle(req(), ENV)).status, 502);
 });
 
@@ -114,4 +123,23 @@ test("pickAnalysis keeps only the shown fields", () => {
   assert.equal(a.metrics.darkCircles.confidence, 0.3);
   assert.ok(a.metrics.darkCircles.note);
   assert.equal(pickAnalysis(null), null);
+});
+
+test("bot gate: no token, bad token or failed check never reaches ScanSkin AI", async () => {
+  for (const [headers, label] of [[{ "X-Turnstile-Token": "" }, "empty"], [{ "X-Turnstile-Token": "forged" }, "forged"]]) {
+    const res = await handle(req(GOOD, headers), ENV);
+    assert.equal(res.status, 403, label);
+    assert.equal((await json(res)).error.code, "BOT_CHECK");
+  }
+  human = false;
+  assert.equal((await handle(req(), ENV)).status, 403, "siteverify says no");
+  globalThis.fetch = async (url) => { if (String(url).includes("challenges")) throw new Error("down"); upstream.push(url); };
+  assert.equal((await handle(req(), ENV)).status, 403, "siteverify unreachable fails closed");
+  assert.equal(upstream.length, 0);
+});
+
+test("missing Turnstile secret fails closed with 503", async () => {
+  const res = await handle(req(), { SCANSKIN_API_KEY: KEY });
+  assert.equal(res.status, 503);
+  assert.equal(upstream.length, 0);
 });

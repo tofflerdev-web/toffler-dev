@@ -3,18 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#fffaf5">
 <title>Skin demo - toffler.dev</title>
-<link rel="stylesheet" href="style.css">
-<script type="module" src="app.js"></script>
+<link rel="stylesheet" href="style.css?v=19">
+<script type="module" src="app.js?v=19"></script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 </head>
 <body>
 
 <header class="top">
   <a class="brand" href="/">toffler<span>.dev</span></a>
-  <span class="badge" data-i18n="simBadge">ANTEPRIMA</span>
+  <span class="badge" data-i18n="simBadge">DEMO LIVE</span>
   <div class="lang" role="group" aria-label="Lingua" data-i18n-aria="langLabel">
     <button type="button" data-lang="it" aria-pressed="true">IT</button>
     <button type="button" data-lang="en" aria-pressed="false">EN</button>
@@ -59,6 +60,7 @@
       <div class="oval" aria-hidden="true"></div>
     </div>
     <p class="warn" id="capture-msg" role="alert" hidden></p>
+    <div id="ts" class="ts"></div>
     <div class="row wrap">
       <button type="button" class="btn primary" id="btn-camera" data-i18n="openCamera"></button>
       <button type="button" class="btn primary" id="btn-snap" hidden data-i18n="snapPhoto"></button>
@@ -168,6 +170,7 @@
   <a href="/" data-i18n="footerHome"></a>
   <span aria-hidden="true">·</span>
   <a id="privacy-foot" href="/privacy" data-i18n="termsPrivacy"></a>
+  <span class="powered" data-i18n="poweredBy">powered by ScanSkin AI &amp; Ivy AI</span>
 </footer>
 
 </body>

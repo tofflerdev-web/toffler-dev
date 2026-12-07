@@ -2,6 +2,8 @@
 //
 // Why it exists: the API key must never reach a browser (Partner API Guide v2, section 2).
 // The key is the Pages secret SCANSKIN_API_KEY; without it this endpoint answers 503 and nothing is sent.
+// Bot gate: every scan needs a Cloudflare Turnstile token (header X-Turnstile-Token), verified with the
+// Pages secret TURNSTILE_SECRET before anything is sent upstream. No secret = 503 (fails closed).
 //
 // Rules:
 //  - fixed upstream URL, options forced here (the client cannot choose them)
@@ -15,6 +17,23 @@ const OPTIONS_JSON = '{"include_confidence":true,"include_text":false}';
 const MAX_BODY_CHARS = 6_000_000; // a 4 MB image is ~5.4 MB as base64
 const HEAD = /^\{"image":"data:image\/(jpeg|png|webp);base64,/;
 const TIMEOUT_MS = 25_000;
+const SITEVERIFY = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
+
+// One Turnstile check per scan. Returns true only on an explicit success from Cloudflare.
+export async function verifyTurnstile(token, secret, ip) {
+  if (!token || typeof token !== "string" || token.length > 2048) return false;
+  const form = new FormData();
+  form.append("secret", secret);
+  form.append("response", token);
+  if (ip) form.append("remoteip", ip);
+  try {
+    const r = await fetch(SITEVERIFY, { method: "POST", body: form, signal: AbortSignal.timeout(10_000) });
+    const d = await r.json();
+    return d && d.success === true;
+  } catch (e) {
+    return false;
+  }
+}
 
 const METRICS = [
   "texture", "pores", "redness", "oiliness", "fineLines", "firmness",
@@ -58,7 +77,7 @@ export function pickAnalysis(a) {
 export async function handle(request, env) {
   if (request.method !== "POST") return fail(405, "METHOD");
   const key = env && env.SCANSKIN_API_KEY;
-  if (!key) return fail(503, "NOT_CONFIGURED");
+  if (!key || !(env && env.TURNSTILE_SECRET)) return fail(503, "NOT_CONFIGURED");
 
   // Same origin only: the browser always sends Origin on a cross-site or same-site POST.
   const self = new URL(request.url).origin;
@@ -73,6 +92,10 @@ export async function handle(request, env) {
   if (!head || !text.endsWith('"}')) return fail(400, "BAD_IMAGE");
   const b64 = text.slice(head[0].length, -2);
   if (b64.length < 100 || /[^A-Za-z0-9+/=]/.test(b64)) return fail(400, "BAD_IMAGE");
+
+  const human = await verifyTurnstile(request.headers.get("X-Turnstile-Token"), env.TURNSTILE_SECRET,
+    request.headers.get("CF-Connecting-IP"));
+  if (!human) return fail(403, "BOT_CHECK");
 
   const body = `{"image":"data:image/${head[1]};base64,${b64}","options":${OPTIONS_JSON}}`;
 
