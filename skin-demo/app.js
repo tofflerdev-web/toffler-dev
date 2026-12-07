@@ -4,13 +4,15 @@
 
 import {
   STRINGS, METRIC_NAMES, SKIN_TYPES, BANDS, TIPS, REJECTIONS, LANGS, fill, labelText,
-} from "./strings.js";
+} from "./strings.js?v=19";
 import {
   analyse, analyseReal, band, confidenceLevel, rejectionReason, summarise, METRICS,
   MAX_UPLOAD_BYTES, TARGET_LONG_SIDE,
-} from "./scanner.js";
+} from "./scanner.js?v=19";
 
 const LANG_KEY = "toffler-skin-lang";
+// Cloudflare Turnstile (bot check). The site key is public by design; the secret lives in the relay.
+const TURNSTILE_SITEKEY = "0x4AAAAAAGkPveRNKoAmjxxA";
 const $ = (id) => document.getElementById(id);
 
 const state = {
@@ -156,6 +158,34 @@ async function prepareAndAnalyse(raw) {
   runAnalysis(img);
 }
 
+// ---------- Turnstile: one fresh token per real scan ----------
+let tsWidget = null;
+let tsWaiter = null;
+function tsSettle(tok) { if (tsWaiter) { const w = tsWaiter; tsWaiter = null; w(tok); } }
+function getTurnstileToken() {
+  return new Promise((resolve) => {
+    const ts = window.turnstile;
+    if (!ts) { resolve(null); return; }
+    tsWaiter = resolve;
+    try {
+      if (tsWidget === null) {
+        tsWidget = ts.render("#ts", {
+          sitekey: TURNSTILE_SITEKEY, execution: "execute", appearance: "interaction-only",
+          language: state.lang, action: "skin_scan",
+          callback: (tok) => tsSettle(tok),
+          "error-callback": () => tsSettle(null),
+          "expired-callback": () => tsSettle(null),
+        });
+      } else {
+        ts.reset(tsWidget);
+      }
+      ts.execute(tsWidget);
+    } catch (e) { tsSettle(null); }
+    // A human may need to tick the box: allow time, then give up cleanly.
+    setTimeout(() => { if (tsWaiter === resolve) tsSettle(null); }, 60000);
+  });
+}
+
 // ---------- analysis ----------
 function animateSteps() {
   const items = [...$("steps").children];
@@ -174,7 +204,12 @@ async function runAnalysis(img) {
   const force = new URLSearchParams(location.search).get("mock");
   let res;
   try {
-    res = force ? await analyse(img, { force }) : await analyseReal(img);
+    if (force) {
+      res = await analyse(img, { force });
+    } else {
+      const token = await getTurnstileToken();
+      res = token ? await analyseReal(img, { token }) : { ok: false, status: 403, body: { error: { code: "BOT_CHECK" } } };
+    }
   } catch (e) {
     res = { ok: false, status: 0, body: null };
   }
@@ -188,7 +223,8 @@ async function runAnalysis(img) {
   } else {
     forgetPhoto();
     const reason = res.status === 400 ? rejectionReason(res.body) : null;
-    const errKey = res.status === 429 ? "errBusy" : res.status === 503 ? "errUnavailable" : "errGeneric";
+    const isBot = res.status === 403 && res.body && res.body.error && res.body.error.code === "BOT_CHECK";
+    const errKey = isBot ? "errBot" : res.status === 429 ? "errBusy" : res.status === 503 ? "errUnavailable" : "errGeneric";
     $("error-text").textContent = reason ? REJECTIONS[state.lang][reason] : t(errKey);
     $("error-text").dataset.reason = reason || "";
     $("error-text").dataset.err = errKey;

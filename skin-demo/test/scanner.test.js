@@ -159,7 +159,10 @@ test("page privacy: strict CSP, only our own relay, nothing third-party", () => 
   assert.ok(/<meta name="robots" content="noindex">/.test(html));
   assert.ok(!/<script(?![^>]*\bsrc=)[^>]*>/.test(html), "no inline scripts");
   assert.ok(!/\sstyle="/.test(html), "no inline style attributes");
-  assert.ok(!/(src|href)="https?:/.test(html), "no third-party resources");
+  // The ONLY third-party resource: Cloudflare Turnstile (bot check), allowed by CSP and nothing else.
+  const ext = [...html.matchAll(/(?:src|href)="(https?:[^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(ext, ["https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"]);
+  assert.ok(csp[1].includes("frame-src https://challenges.cloudflare.com"));
   for (const f of ["app.js", "scanner.js", "strings.js", "mock-data.js"]) {
     const code = stripJs(src(f));
     for (const bad of ["fetch(", "XMLHttpRequest", "WebSocket", "sendBeacon", "EventSource", "innerHTML", "eval("]) {
@@ -189,7 +192,8 @@ const jsonRes = (status, body) => ({ status, json: async () => body });
 test("real scan posts a JSON data URI to our relay only", async () => {
   const calls = [];
   const blob = new Blob([new Uint8Array([255, 216, 255, 1, 2, 3])], { type: "image/jpeg" });
-  const r = await analyseReal(blob, { fetchImpl: async (url, init) => { calls.push({ url, init }); return jsonRes(200, { success: true, data: { analysis: PROFILES.balanced } }); } });
+  const r = await analyseReal(blob, { token: "tok123", fetchImpl: async (url, init) => { calls.push({ url, init }); return jsonRes(200, { success: true, data: { analysis: PROFILES.balanced } }); } });
+  assert.equal(calls[0].init.headers["X-Turnstile-Token"], "tok123");
   assert.equal(r.ok, true);
   assert.equal(calls.length, 1);
   assert.equal(calls[0].url, RELAY_URL);
@@ -218,5 +222,14 @@ test("new consent and error texts exist in both languages", () => {
     const all = Object.values(STRINGS[lang]).join(" ");
     assert.ok(/7/.test(STRINGS[lang].terms2) && /ScanSkin AI/.test(STRINGS[lang].terms2), "terms say where the photo goes");
     assert.ok(!/(never leaves|non lascia il tuo dispositivo)/.test(all), `${lang}: old "photo never leaves" promise must be gone`);
+  }
+});
+
+test("live wording: no leftover preview or simulated claims in the terms", () => {
+  for (const lang of ["it", "en"]) {
+    const t = STRINGS[lang];
+    const terms = [t.termsTitle, t.terms1, t.terms2, t.terms3, t.terms4, t.terms5, t.simNote, t.consentText].join(" ");
+    assert.ok(!/(simulat|anteprima|preview|example|esempi|local demo)/i.test(terms), `${lang}: ${terms.match(/(simulat|anteprima|preview|example|esempi|local demo)/i)}`);
+    assert.match(t.poweredBy, /ScanSkin AI & Ivy AI/);
   }
 });

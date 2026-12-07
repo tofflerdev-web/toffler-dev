@@ -4,7 +4,7 @@
 // Phase 2: analyse() will POST the photo to our own server-side relay (the API key lives
 // there, never in the page). The screens in app.js stay the same.
 
-import { PROFILES, REJECTION_BODIES } from "./mock-data.js";
+import { PROFILES, REJECTION_BODIES } from "./mock-data.js?v=19";
 
 export const METRICS = [
   "texture", "pores", "redness", "oiliness", "fineLines", "firmness",
@@ -102,7 +102,7 @@ export async function toDataUri(blob) {
 
 // Real scan. Returns { ok, status, body }. On ANY failure it returns ok:false:
 // it never falls back to example results, which would show invented numbers as real.
-export async function analyseReal(imageBlob, { fetchImpl = globalThis.fetch } = {}) {
+export async function analyseReal(imageBlob, { fetchImpl = globalThis.fetch, token = "" } = {}) {
   if (!imageBlob || typeof imageBlob.size !== "number") {
     return { ok: false, status: 400, body: { success: false, error: { code: "BAD_REQUEST", details: [] } } };
   }
@@ -110,7 +110,7 @@ export async function analyseReal(imageBlob, { fetchImpl = globalThis.fetch } = 
     const image = await toDataUri(imageBlob);
     const res = await fetchImpl(RELAY_URL, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", "X-Turnstile-Token": token || "" },
       body: JSON.stringify({ image }),
       credentials: "same-origin",
     });

@@ -205,6 +205,10 @@ dialog a { color: #7a62c9; }
 }
 .foot { text-align: center; padding: 10px 20px 30px; color: var(--dim); font-size: 14px; display: flex; gap: 10px; justify-content: center; }
 .foot a { color: var(--dim); }
+.foot { flex-wrap: wrap; }
+.powered { flex-basis: 100%; font-size: 13px; font-weight: 700; color: var(--dim); letter-spacing: .02em; }
+.ts { display: flex; justify-content: center; margin-top: 12px; }
+.ts:empty { display: none; }
 
 @media (max-width: 640px) {
   .card { padding: 22px; }
