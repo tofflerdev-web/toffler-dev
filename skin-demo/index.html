@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'none'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#fffaf5">
 <title>Skin demo - toffler.dev</title>
@@ -41,6 +41,7 @@
     <h2 data-i18n="consentTitle"></h2>
     <p data-i18n="consentText"></p>
     <label class="check"><input type="checkbox" id="chk-age"> <span data-i18n="consentAge"></span></label>
+    <label class="check"><input type="checkbox" id="chk-photo"> <span data-i18n="consentPhoto"></span></label>
     <label class="check"><input type="checkbox" id="chk-terms"> <span data-i18n="consentAgree"></span></label>
     <button type="button" class="link" id="btn-terms" data-i18n="readTerms"></button>
     <div class="row">
@@ -92,6 +93,7 @@
       </div>
       <div>
         <h2 data-i18n="resultsTitle"></h2>
+        <p class="sim-tag" id="results-sim" hidden data-i18n="resultsSim"></p>
         <p><span data-i18n="overall"></span>: <strong id="score-band"></strong></p>
         <p><span data-i18n="skinType"></span>: <strong id="skin-type"></strong></p>
       </div>

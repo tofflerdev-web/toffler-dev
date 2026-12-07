@@ -167,6 +167,7 @@ h1:focus, h2:focus { outline: none; }
 .fill[data-band="excellent"], .fill[data-band="good"] { background: var(--mint); }
 .fill[data-band="moderate"] { background: var(--butter); }
 .conf { color: #a0672f; font-size: 12px; }
+.sim-tag { display: inline-block; margin: 0 0 6px; padding: 3px 10px; border-radius: 999px; background: var(--butter); color: #6b4a12; font-size: 12px; font-weight: 800; }
 
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .two .card { margin: 0; }

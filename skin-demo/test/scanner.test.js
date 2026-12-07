@@ -148,11 +148,11 @@ test("fill replaces placeholders and leaves unknown ones alone", () => {
   assert.equal(fill("{a} and {b}", { a: 1 }), "1 and {b}");
 });
 
-test("page privacy: strict CSP, no network calls, nothing third-party", () => {
+test("page privacy: strict CSP, only our own relay, nothing third-party", () => {
   const html = stripHtml(src("index.html"));
   const csp = html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/);
   assert.ok(csp, "CSP meta present");
-  for (const d of ["connect-src 'none'", "script-src 'self'", "style-src 'self'", "object-src 'none'"]) {
+  for (const d of ["connect-src 'self'", "script-src 'self'", "style-src 'self'", "object-src 'none'"]) {
     assert.ok(csp[1].includes(d), d);
   }
   assert.ok(!/unsafe-inline|unsafe-eval/.test(csp[1]));
@@ -165,7 +165,12 @@ test("page privacy: strict CSP, no network calls, nothing third-party", () => {
     for (const bad of ["fetch(", "XMLHttpRequest", "WebSocket", "sendBeacon", "EventSource", "innerHTML", "eval("]) {
       assert.ok(!code.includes(bad), `${f} uses ${bad}`);
     }
+    assert.ok(!/https?:\/\//.test(code), `${f} names an absolute URL`);
   }
+  // The only network call of the page: scanner.js -> our same-origin relay.
+  const sc = stripJs(src("scanner.js"));
+  assert.ok(sc.includes('RELAY_URL = "/api/skin-scan"'));
+  assert.ok(!stripJs(src("app.js")).includes("fetch"), "app.js never calls the network");
   assert.ok(!/@import|url\(\s*["']?https?:/.test(src("style.css")), "css loads nothing external");
 });
 
@@ -174,4 +179,44 @@ test("the photo is cleaned up: camera tracks stopped and blob URL revoked", () =
   assert.ok(code.includes("getTracks()") && code.includes(".stop()"));
   assert.ok(code.includes("URL.revokeObjectURL"));
   assert.ok(code.includes('addEventListener("pagehide"'));
+});
+
+// ---------- real-scan client path (stubbed network) ----------
+import { analyseReal, toDataUri, RELAY_URL } from "../scanner.js";
+
+const jsonRes = (status, body) => ({ status, json: async () => body });
+
+test("real scan posts a JSON data URI to our relay only", async () => {
+  const calls = [];
+  const blob = new Blob([new Uint8Array([255, 216, 255, 1, 2, 3])], { type: "image/jpeg" });
+  const r = await analyseReal(blob, { fetchImpl: async (url, init) => { calls.push({ url, init }); return jsonRes(200, { success: true, data: { analysis: PROFILES.balanced } }); } });
+  assert.equal(r.ok, true);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].url, RELAY_URL);
+  const sent = JSON.parse(calls[0].init.body);
+  assert.deepEqual(Object.keys(sent), ["image"], "the page sends no options: the relay sets them");
+  assert.equal(sent.image, await toDataUri(blob));
+  assert.match(sent.image, /^data:image\/jpeg;base64,/);
+});
+
+test("real scan never falls back to example results", async () => {
+  const blob = new Blob([new Uint8Array(10)], { type: "image/jpeg" });
+  const down = await analyseReal(blob, { fetchImpl: async () => { throw new Error("offline"); } });
+  assert.deepEqual([down.ok, down.status, down.body], [false, 0, null]);
+  const busy = await analyseReal(blob, { fetchImpl: async () => jsonRes(429, { success: false, error: { code: "BUSY" } }) });
+  assert.equal(busy.ok, false);
+  assert.equal(busy.status, 429);
+  const odd = await analyseReal(blob, { fetchImpl: async () => jsonRes(200, { success: true }) });
+  assert.equal(odd.ok, false, "200 without analysis is not a result");
+});
+
+test("new consent and error texts exist in both languages", () => {
+  for (const k of ["consentPhoto", "resultsSim", "errBusy", "errUnavailable"]) {
+    assert.ok(STRINGS.it[k] && STRINGS.en[k], k);
+  }
+  for (const lang of ["it", "en"]) {
+    const all = Object.values(STRINGS[lang]).join(" ");
+    assert.ok(/7/.test(STRINGS[lang].terms2) && /ScanSkin AI/.test(STRINGS[lang].terms2), "terms say where the photo goes");
+    assert.ok(!/(never leaves|non lascia il tuo dispositivo)/.test(all), `${lang}: old "photo never leaves" promise must be gone`);
+  }
 });

@@ -1,0 +1,120 @@
+// POST /api/skin-scan - server-side relay to the ScanSkin AI v2 API (Cloudflare Pages Function).
+//
+// Why it exists: the API key must never reach a browser (Partner API Guide v2, section 2).
+// The key is the Pages secret SCANSKIN_API_KEY; without it this endpoint answers 503 and nothing is sent.
+//
+// Rules:
+//  - fixed upstream URL, options forced here (the client cannot choose them)
+//  - same-origin requests only, JSON only, size cap, strict image data-URI check
+//  - the photo is never logged or stored here; the request body is never written to a log
+//  - only whitelisted fields go back to the browser (no quota, no upstream headers)
+//  - CPU budget: the free plan allows 10 ms, so the base64 is checked and forwarded as text, never decoded
+
+const UPSTREAM = "https://facial-scan.aihealthpred.com/v1/scan/analyze";
+const OPTIONS_JSON = '{"include_confidence":true,"include_text":false}';
+const MAX_BODY_CHARS = 6_000_000; // a 4 MB image is ~5.4 MB as base64
+const HEAD = /^\{"image":"data:image\/(jpeg|png|webp);base64,/;
+const TIMEOUT_MS = 25_000;
+
+const METRICS = [
+  "texture", "pores", "redness", "oiliness", "fineLines", "firmness",
+  "pigmentation", "hydration", "radiance", "aging", "darkCircles", "darkSpots",
+];
+
+function reply(status, body) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store",
+      "X-Content-Type-Options": "nosniff",
+    },
+  });
+}
+
+const fail = (status, code, extra = {}) => reply(status, { success: false, error: { code, ...extra } });
+
+const num = (v) => (typeof v === "number" && Number.isFinite(v) ? v : null);
+const str = (v, max = 200) => (typeof v === "string" ? v.slice(0, max) : null);
+
+// Keep only what the page shows. Anything else in the upstream answer is dropped.
+export function pickAnalysis(a) {
+  if (!a || typeof a !== "object" || !a.metrics) return null;
+  const metrics = {};
+  for (const id of METRICS) {
+    const m = a.metrics[id];
+    if (!m || num(m.score) === null) return null;
+    metrics[id] = { score: m.score, label: str(m.label, 60) || "", confidence: num(m.confidence) ?? undefined };
+    if (str(m.note)) metrics[id].note = str(m.note);
+  }
+  return {
+    overallHealthScore: num(a.overallHealthScore),
+    cosmeticSkinType: str(a.cosmeticSkinType, 30),
+    metrics,
+    disclaimer: str(a.disclaimer, 300),
+  };
+}
+
+export async function handle(request, env) {
+  if (request.method !== "POST") return fail(405, "METHOD");
+  const key = env && env.SCANSKIN_API_KEY;
+  if (!key) return fail(503, "NOT_CONFIGURED");
+
+  // Same origin only: the browser always sends Origin on a cross-site or same-site POST.
+  const self = new URL(request.url).origin;
+  if (request.headers.get("Origin") !== self) return fail(403, "ORIGIN");
+  if (!(request.headers.get("Content-Type") || "").startsWith("application/json")) return fail(415, "TYPE");
+  const len = Number(request.headers.get("Content-Length") || 0);
+  if (len > MAX_BODY_CHARS) return fail(413, "TOO_LARGE");
+
+  const text = await request.text();
+  if (text.length > MAX_BODY_CHARS) return fail(413, "TOO_LARGE");
+  const head = HEAD.exec(text.slice(0, 64));
+  if (!head || !text.endsWith('"}')) return fail(400, "BAD_IMAGE");
+  const b64 = text.slice(head[0].length, -2);
+  if (b64.length < 100 || /[^A-Za-z0-9+/=]/.test(b64)) return fail(400, "BAD_IMAGE");
+
+  const body = `{"image":"data:image/${head[1]};base64,${b64}","options":${OPTIONS_JSON}}`;
+
+  let up;
+  try {
+    up = await fetch(UPSTREAM, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+      body,
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+  } catch (e) {
+    return fail(504, "UPSTREAM_TIMEOUT");
+  }
+
+  let data = null;
+  try { data = await up.json(); } catch (e) { data = null; }
+
+  if (up.status === 200 && data && data.success && data.data) {
+    const analysis = pickAnalysis(data.data.analysis);
+    if (!analysis) return fail(502, "UPSTREAM_SHAPE");
+    const iq = (data.data.engineMeta && data.data.engineMeta.imageQuality) || {};
+    return reply(200, {
+      success: true,
+      data: {
+        scanId: str(data.data.scanId, 64),
+        analysis,
+        engineMeta: {
+          version: str(data.data.engineMeta && data.data.engineMeta.version, 30),
+          imageQuality: { qualityConfidence: num(iq.qualityConfidence), underEyeObstructed: iq.underEyeObstructed === true },
+        },
+      },
+    });
+  }
+  if (up.status === 400) {
+    // Photo rejected (no scan used): pass the short reasons so the page can show its own message.
+    const details = ((data && data.error && data.error.details) || []).filter((d) => typeof d === "string").slice(0, 5).map((d) => d.slice(0, 300));
+    return fail(400, "BAD_REQUEST", { details });
+  }
+  if (up.status === 429) return fail(429, "BUSY");
+  if (up.status === 401 || up.status === 403) return fail(502, "UPSTREAM_AUTH");
+  return fail(502, "UPSTREAM");
+}
+
+export const onRequest = (context) => handle(context.request, context.env);
