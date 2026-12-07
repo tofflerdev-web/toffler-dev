@@ -89,7 +89,41 @@ function fakeScanId() {
   return "scn_demo" + Date.now().toString(36) + counter;
 }
 
-// Returns { ok, status, body } like a fetch to the real API would.
+// The page only ever talks to our own relay (functions/api/skin-scan.js); the API key lives there.
+export const RELAY_URL = "/api/skin-scan";
+
+// Blob -> "data:image/jpeg;base64,..." (works in browsers and in Node for tests).
+export async function toDataUri(blob) {
+  const bytes = new Uint8Array(await blob.arrayBuffer());
+  let bin = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return `data:${blob.type || "image/jpeg"};base64,${btoa(bin)}`;
+}
+
+// Real scan. Returns { ok, status, body }. On ANY failure it returns ok:false:
+// it never falls back to example results, which would show invented numbers as real.
+export async function analyseReal(imageBlob, { fetchImpl = globalThis.fetch } = {}) {
+  if (!imageBlob || typeof imageBlob.size !== "number") {
+    return { ok: false, status: 400, body: { success: false, error: { code: "BAD_REQUEST", details: [] } } };
+  }
+  try {
+    const image = await toDataUri(imageBlob);
+    const res = await fetchImpl(RELAY_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ image }),
+      credentials: "same-origin",
+    });
+    let body = null;
+    try { body = await res.json(); } catch (e) { body = null; }
+    const ok = res.status === 200 && !!(body && body.success && body.data && body.data.analysis);
+    return { ok, status: res.status, body };
+  } catch (e) {
+    return { ok: false, status: 0, body: null };
+  }
+}
+
+// Returns { ok, status, body } like a fetch to the real API would. (MOCK: example results.)
 export async function analyse(imageBlob, { force = null, delayMs = 2500 } = {}) {
   if (!imageBlob || typeof imageBlob.size !== "number") {
     return { ok: false, status: 400, body: { success: false, error: { code: "BAD_REQUEST", message: "Missing image.", details: [] } } };

@@ -6,7 +6,7 @@ import {
   STRINGS, METRIC_NAMES, SKIN_TYPES, BANDS, TIPS, REJECTIONS, LANGS, fill, labelText,
 } from "./strings.js";
 import {
-  analyse, band, confidenceLevel, rejectionReason, summarise, METRICS,
+  analyse, analyseReal, band, confidenceLevel, rejectionReason, summarise, METRICS,
   MAX_UPLOAD_BYTES, TARGET_LONG_SIDE,
 } from "./scanner.js";
 
@@ -48,7 +48,7 @@ function setLang(lang) {
   if (!$("chat").hidden && state.result) rerenderChat();
   const err = $("error-text");
   if (!$("screen-error").hidden) {
-    err.textContent = err.dataset.reason ? REJECTIONS[lang][err.dataset.reason] : t("errGeneric");
+    err.textContent = err.dataset.reason ? REJECTIONS[lang][err.dataset.reason] : t(err.dataset.err || "errGeneric");
   }
 }
 
@@ -71,7 +71,7 @@ function toast(text) {
 
 // ---------- consent ----------
 function updateConsent() {
-  $("btn-consent").disabled = !($("chk-age").checked && $("chk-terms").checked);
+  $("btn-consent").disabled = !($("chk-age").checked && $("chk-photo").checked && $("chk-terms").checked);
 }
 
 // ---------- camera ----------
@@ -170,24 +170,28 @@ function animateSteps() {
 async function runAnalysis(img) {
   show("analysing");
   animateSteps();
+  // ?mock=<profile> shows EXAMPLE results (for demos and tests); otherwise the real scan runs.
   const force = new URLSearchParams(location.search).get("mock");
   let res;
   try {
-    res = await analyse(img, { force });
+    res = force ? await analyse(img, { force }) : await analyseReal(img);
   } catch (e) {
     res = { ok: false, status: 0, body: null };
   }
   state.timers.forEach(clearTimeout); state.timers = [];
   if (res.ok && res.body && res.body.success) {
     state.result = res.body.data.analysis;
+    $("results-sim").hidden = !res.body.simulated;
     renderResults(state.result);
     $("chat").hidden = true; $("btn-chat").hidden = false;
     show("results");
   } else {
     forgetPhoto();
     const reason = res.status === 400 ? rejectionReason(res.body) : null;
-    $("error-text").textContent = reason ? REJECTIONS[state.lang][reason] : t("errGeneric");
+    const errKey = res.status === 429 ? "errBusy" : res.status === 503 ? "errUnavailable" : "errGeneric";
+    $("error-text").textContent = reason ? REJECTIONS[state.lang][reason] : t(errKey);
     $("error-text").dataset.reason = reason || "";
+    $("error-text").dataset.err = errKey;
     show("error");
   }
 }
@@ -328,6 +332,7 @@ function init() {
   $("btn-start").addEventListener("click", () => show("consent"));
   $("chk-age").addEventListener("change", updateConsent);
   $("chk-terms").addEventListener("change", updateConsent);
+  $("chk-photo").addEventListener("change", updateConsent);
   $("btn-consent").addEventListener("click", () => show("capture"));
   $("btn-terms").addEventListener("click", () => $("terms").showModal());
   $("btn-terms-close").addEventListener("click", () => $("terms").close());
