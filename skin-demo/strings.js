@@ -6,8 +6,8 @@ export const LANGS = ["it", "en"];
 export const STRINGS = {
   it: {
     title: "Analisi della pelle con AI",
-    simBadge: "DEMO SIMULATA",
-    simNote: "Questa è una demo: i risultati sono inventati e la foto non lascia il tuo dispositivo.",
+    simBadge: "ANTEPRIMA",
+    simNote: "Anteprima: stiamo collegando il motore AI. I risultati mostrati sono esempi e la foto non lascia il tuo dispositivo.",
     langLabel: "Lingua",
     introLead: "Scatta una foto del viso e ricevi in pochi secondi una lettura cosmetica della tua pelle: 12 parametri, il tipo di pelle e consigli pratici.",
     introPoint1: "Funziona dal telefono o dal computer",
@@ -79,8 +79,8 @@ export const STRINGS = {
   },
   en: {
     title: "AI skin analysis",
-    simBadge: "SIMULATED DEMO",
-    simNote: "This is a demo: results are made up and the photo never leaves your device.",
+    simBadge: "PREVIEW",
+    simNote: "Preview: the AI engine is being connected. The results shown are examples and your photo never leaves your device.",
     langLabel: "Language",
     introLead: "Take a photo of your face and get a cosmetic reading of your skin in seconds: 12 metrics, your skin type and practical tips.",
     introPoint1: "Works on phone or computer",
