@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'none'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#fffaf5">
+<title>Skin demo - toffler.dev</title>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+
+<header class="top">
+  <a class="brand" href="/">toffler<span>.dev</span></a>
+  <span class="badge" data-i18n="simBadge">DEMO SIMULATA</span>
+  <div class="lang" role="group" aria-label="Lingua" data-i18n-aria="langLabel">
+    <button type="button" data-lang="it" aria-pressed="true">IT</button>
+    <button type="button" data-lang="en" aria-pressed="false">EN</button>
+  </div>
+</header>
+
+<main>
+  <!-- 1. Intro -->
+  <section class="card screen" id="screen-intro">
+    <div class="blob" aria-hidden="true"></div>
+    <h1 data-i18n="title">Analisi della pelle con AI</h1>
+    <p class="lead" data-i18n="introLead"></p>
+    <ul class="points">
+      <li data-i18n="introPoint1"></li>
+      <li data-i18n="introPoint2"></li>
+      <li data-i18n="introPoint3"></li>
+    </ul>
+    <p class="note" data-i18n="simNote"></p>
+    <button type="button" class="btn primary" id="btn-start" data-i18n="start">Inizia</button>
+  </section>
+
+  <!-- 2. Consent -->
+  <section class="card screen" id="screen-consent" hidden>
+    <h2 data-i18n="consentTitle"></h2>
+    <p data-i18n="consentText"></p>
+    <label class="check"><input type="checkbox" id="chk-age"> <span data-i18n="consentAge"></span></label>
+    <label class="check"><input type="checkbox" id="chk-terms"> <span data-i18n="consentAgree"></span></label>
+    <button type="button" class="link" id="btn-terms" data-i18n="readTerms"></button>
+    <div class="row">
+      <button type="button" class="btn ghost" data-go="intro" data-i18n="back"></button>
+      <button type="button" class="btn primary" id="btn-consent" disabled data-i18n="continue"></button>
+    </div>
+  </section>
+
+  <!-- 3. Capture -->
+  <section class="card screen" id="screen-capture" hidden>
+    <h2 data-i18n="captureTitle"></h2>
+    <p class="note" data-i18n="captureTips"></p>
+    <div class="stage" id="stage">
+      <video id="video" playsinline muted hidden></video>
+      <div class="oval" aria-hidden="true"></div>
+    </div>
+    <p class="warn" id="capture-msg" role="alert" hidden></p>
+    <div class="row wrap">
+      <button type="button" class="btn primary" id="btn-camera" data-i18n="openCamera"></button>
+      <button type="button" class="btn primary" id="btn-snap" hidden data-i18n="snapPhoto"></button>
+      <label class="btn soft" for="file-input"><span data-i18n="uploadPhoto"></span></label>
+      <input type="file" id="file-input" accept="image/jpeg,image/png,image/webp" class="sr-only">
+    </div>
+    <button type="button" class="btn ghost" data-go="consent" data-i18n="back"></button>
+  </section>
+
+  <!-- 4. Analysing -->
+  <section class="card screen" id="screen-analysing" hidden>
+    <div class="spinner" aria-hidden="true"></div>
+    <h2 data-i18n="analysingTitle"></h2>
+    <ol class="steps" id="steps">
+      <li data-i18n="step1"></li>
+      <li data-i18n="step2"></li>
+      <li data-i18n="step3"></li>
+      <li data-i18n="step4"></li>
+    </ol>
+  </section>
+
+  <!-- 5. Results -->
+  <section class="screen" id="screen-results" hidden>
+    <div class="card hero">
+      <img id="photo" alt="" class="photo">
+      <div class="ring-wrap">
+        <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
+          <circle class="ring-bg" cx="60" cy="60" r="52"></circle>
+          <circle class="ring-fg" id="ring-fg" cx="60" cy="60" r="52"></circle>
+        </svg>
+        <div class="ring-num"><strong id="score"></strong><small>/100</small></div>
+      </div>
+      <div>
+        <h2 data-i18n="resultsTitle"></h2>
+        <p><span data-i18n="overall"></span>: <strong id="score-band"></strong></p>
+        <p><span data-i18n="skinType"></span>: <strong id="skin-type"></strong></p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 data-i18n="yourMetrics"></h3>
+      <ul class="metrics" id="metrics"></ul>
+    </div>
+
+    <div class="two">
+      <div class="card"><h3 data-i18n="concerns"></h3><ul class="chips" id="concerns"></ul></div>
+      <div class="card"><h3 data-i18n="strengths"></h3><ul class="chips good" id="strengths"></ul></div>
+    </div>
+
+    <div class="card">
+      <h3 data-i18n="tips"></h3>
+      <ul class="tips" id="tips"></ul>
+      <p class="disclaimer" data-i18n="disclaimer"></p>
+    </div>
+
+    <!-- Simulated chat -->
+    <div class="card chat" id="chat" hidden>
+      <div class="chat-head">
+        <h3 data-i18n="chatTitle"></h3>
+        <button type="button" class="btn ghost small" id="btn-chat-close" data-i18n="chatClose"></button>
+      </div>
+      <p class="note" data-i18n="chatSimNote"></p>
+      <div class="chat-log" id="chat-log" aria-live="polite"></div>
+      <div class="chat-q" id="chat-q">
+        <button type="button" class="chip-btn" data-q="Score" data-i18n="qScore"></button>
+        <button type="button" class="chip-btn" data-q="Concern" data-i18n="qConcern"></button>
+        <button type="button" class="chip-btn" data-q="Strength" data-i18n="qStrength"></button>
+        <button type="button" class="chip-btn" data-q="Routine" data-i18n="qRoutine"></button>
+        <button type="button" class="chip-btn" data-q="Medical" data-i18n="qMedical"></button>
+      </div>
+    </div>
+
+    <div class="row wrap center">
+      <button type="button" class="btn primary" id="btn-chat" data-i18n="startChat"></button>
+      <button type="button" class="btn soft" id="btn-again" data-i18n="scanAgain"></button>
+      <button type="button" class="btn ghost" id="btn-delete" data-i18n="deletePhoto"></button>
+      <a class="btn ghost" href="mailto:tofflerdev@proton.me" data-i18n="contact"></a>
+    </div>
+  </section>
+
+  <!-- 6. Rejected photo / error -->
+  <section class="card screen" id="screen-error" hidden>
+    <div class="blob sad" aria-hidden="true"></div>
+    <h2 data-i18n="errorTitle"></h2>
+    <p id="error-text"></p>
+    <button type="button" class="btn primary" data-go="capture" data-i18n="retake"></button>
+  </section>
+
+  <p class="toast" id="toast" role="status" hidden></p>
+</main>
+
+<dialog id="terms">
+  <h2 data-i18n="termsTitle"></h2>
+  <ol>
+    <li data-i18n="terms1"></li>
+    <li data-i18n="terms2"></li>
+    <li data-i18n="terms3"></li>
+    <li data-i18n="terms4"></li>
+    <li data-i18n="terms5"></li>
+  </ol>
+  <p><a id="privacy-link" href="/privacy" target="_blank" rel="noopener" data-i18n="termsPrivacy"></a></p>
+  <button type="button" class="btn primary" id="btn-terms-close" data-i18n="close"></button>
+</dialog>
+
+<footer class="foot">
+  <a href="/" data-i18n="footerHome"></a>
+  <span aria-hidden="true">·</span>
+  <a id="privacy-foot" href="/privacy" data-i18n="termsPrivacy"></a>
+</footer>
+
+</body>
+</html>

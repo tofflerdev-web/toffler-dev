@@ -13,3 +13,10 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), bluetooth=()
   Cross-Origin-Opener-Policy: same-origin
   Content-Security-Policy: object-src 'none'; base-uri 'self'; frame-ancestors 'self'; form-action 'self'
+
+# /skin-demo/ (simulated AI skin scan) needs the front camera on this page only.
+# "! Permissions-Policy" detaches the site-wide value above, then camera is allowed
+# for this origin. Every other permission stays off. Verify on the preview with curl -I.
+/skin-demo/*
+  ! Permissions-Policy
+  Permissions-Policy: camera=(self), microphone=(), geolocation=(), payment=(), usb=(), serial=(), bluetooth=()
