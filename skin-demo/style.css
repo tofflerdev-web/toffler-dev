@@ -168,6 +168,9 @@ h1:focus, h2:focus { outline: none; }
 .fill[data-band="moderate"] { background: var(--butter); }
 .conf { color: #a0672f; font-size: 12px; }
 .sim-tag { display: inline-block; margin: 0 0 6px; padding: 3px 10px; border-radius: 999px; background: var(--butter); color: #6b4a12; font-size: 12px; font-weight: 800; }
+.done-tag { background: var(--mint); color: #12493a; letter-spacing: .04em; }
+/* .sim-tag sets display, which beats the UA [hidden] rule: without this the tag showed on EVERY result. */
+.sim-tag[hidden] { display: none; }
 
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .two .card { margin: 0; }
@@ -207,6 +210,8 @@ dialog a { color: #7a62c9; }
 .foot a { color: var(--dim); }
 .foot { flex-wrap: wrap; }
 .powered { flex-basis: 100%; font-size: 13px; font-weight: 700; color: var(--dim); letter-spacing: .02em; }
+.foot a.powered { text-decoration: none; }
+.foot a.powered:hover, .foot a.powered:focus-visible { color: var(--text); text-decoration: underline; }
 .ts { display: flex; justify-content: center; margin-top: 12px; }
 .ts:empty { display: none; }
 
