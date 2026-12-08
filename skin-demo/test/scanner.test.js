@@ -160,8 +160,13 @@ test("page privacy: strict CSP, only our own relay, nothing third-party", () => 
   assert.ok(!/<script(?![^>]*\bsrc=)[^>]*>/.test(html), "no inline scripts");
   assert.ok(!/\sstyle="/.test(html), "no inline style attributes");
   // The ONLY third-party resource: Cloudflare Turnstile (bot check), allowed by CSP and nothing else.
-  const ext = [...html.matchAll(/(?:src|href)="(https?:[^"]+)"/g)].map((m) => m[1]);
+  // <a href> is a link the visitor clicks, not something the page loads: count resources without anchors.
+  const ext = [...html.replace(/<a\b[^>]*>/g, "").matchAll(/(?:src|href)="(https?:[^"]+)"/g)].map((m) => m[1]);
   assert.deepEqual(ext, ["https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"]);
+  // The ONLY outgoing link: the partner credit in the footer (George, 2026-12-08), opened without an opener.
+  const links = [...html.matchAll(/<a\b[^>]*\bhref="(https?:[^"]+)"[^>]*>/g)];
+  assert.deepEqual(links.map((m) => m[1]), ["https://www.scanskinai.com"]);
+  assert.ok(/rel="noopener"/.test(links[0][0]), "external link uses rel=noopener");
   assert.ok(csp[1].includes("frame-src https://challenges.cloudflare.com"));
   for (const f of ["app.js", "scanner.js", "strings.js", "mock-data.js"]) {
     const code = stripJs(src(f));
@@ -232,4 +237,36 @@ test("live wording: no leftover preview or simulated claims in the terms", () =>
     assert.ok(!/(simulat|anteprima|preview|example|esempi|local demo)/i.test(terms), `${lang}: ${terms.match(/(simulat|anteprima|preview|example|esempi|local demo)/i)}`);
     assert.match(t.poweredBy, /ScanSkin AI & Ivy AI/);
   }
+});
+
+// ---- 2026-12-08 (George): result tag + powered-by link ----
+const SKIN = join(dirname(fileURLToPath(import.meta.url)), "..");
+const stripCss = (s) => s.replace(/\/\*[\s\S]*?\*\//g, "");
+
+test("result tags: AI SCAN COMPLETE for real scans, DEMO DATA only for ?mock=, no 'example results' left", () => {
+  assert.equal(STRINGS.en.resultsDone, "AI SCAN COMPLETE");
+  assert.equal(STRINGS.it.resultsDone, "SCANSIONE AI COMPLETATA");
+  for (const lang of ["it", "en"]) {
+    assert.ok(!/(example results|risultati di esempio)/i.test(Object.values(STRINGS[lang]).join(" ")), lang);
+  }
+  const app = readFileSync(join(SKIN, "app.js"), "utf8").replace(/^\s*\/\/.*$/gm, "");
+  assert.ok(/\$\("results-done"\)\.hidden = !!res\.body\.simulated;/.test(app), "done tag hides on simulated results");
+  assert.ok(/\$\("results-sim"\)\.hidden = !res\.body\.simulated;/.test(app), "demo tag shows only on simulated results");
+  const html = stripHtml(readFileSync(join(SKIN, "index.html"), "utf8"));
+  assert.ok(/id="results-done" hidden data-i18n="resultsDone"/.test(html));
+  assert.ok(/id="results-sim" hidden data-i18n="resultsSim"/.test(html));
+});
+
+test("hidden result tags really hide (.sim-tag display must not beat [hidden])", () => {
+  const css = stripCss(readFileSync(join(SKIN, "style.css"), "utf8"));
+  assert.ok(/\.sim-tag\[hidden\]\s*\{\s*display:\s*none;?\s*\}/.test(css));
+});
+
+test("footer: Powered by ScanSkin AI & Ivy AI links to www.scanskinai.com in a new tab", () => {
+  const html = stripHtml(readFileSync(join(SKIN, "index.html"), "utf8"));
+  const a = html.match(/<a class="powered"[^>]*>[^<]*<\/a>/);
+  assert.ok(a, "powered-by is a link");
+  assert.ok(a[0].includes('href="https://www.scanskinai.com"'));
+  assert.ok(a[0].includes('target="_blank"') && a[0].includes('rel="noopener"'));
+  for (const lang of ["it", "en"]) assert.equal(STRINGS[lang].poweredBy, "Powered by ScanSkin AI & Ivy AI");
 });

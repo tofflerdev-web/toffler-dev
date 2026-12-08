@@ -216,6 +216,8 @@ async function runAnalysis(img) {
   state.timers.forEach(clearTimeout); state.timers = [];
   if (res.ok && res.body && res.body.success) {
     state.result = res.body.data.analysis;
+    // Real scan: "AI SCAN COMPLETE". A ?mock= demo still says DEMO DATA, so invented numbers never pass as a real scan.
+    $("results-done").hidden = !!res.body.simulated;
     $("results-sim").hidden = !res.body.simulated;
     renderResults(state.result);
     $("chat").hidden = true; $("btn-chat").hidden = false;
