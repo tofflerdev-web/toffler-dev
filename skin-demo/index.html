@@ -7,8 +7,8 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#fffaf5">
 <title>Skin demo - toffler.dev</title>
-<link rel="stylesheet" href="style.css?v=19">
-<script type="module" src="app.js?v=19"></script>
+<link rel="stylesheet" href="style.css?v=20">
+<script type="module" src="app.js?v=20"></script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 </head>
 <body>
@@ -102,6 +102,15 @@
       </div>
     </div>
 
+    <!-- Mina, the chibi stylist: her face and words follow the score -->
+    <div class="card mina" id="mina">
+      <svg class="mina-art" id="mina-art" aria-hidden="true" focusable="false"></svg>
+      <div class="mina-bubble">
+        <p class="mina-name"><strong data-i18n="minaName"></strong> <small data-i18n="minaRole"></small></p>
+        <p class="mina-text" id="mina-text" aria-live="polite"></p>
+      </div>
+    </div>
+
     <div class="card">
       <h3 data-i18n="yourMetrics"></h3>
       <ul class="metrics" id="metrics"></ul>
@@ -118,9 +127,36 @@
       <p class="disclaimer" data-i18n="disclaimer"></p>
     </div>
 
-    <!-- Simulated chat -->
+    <!-- Skin maps: only when the engine returned its visual views (real scan) -->
+    <div class="card maps" id="maps" hidden>
+      <h3 data-i18n="mapsTitle"></h3>
+      <p class="note" data-i18n="mapsNote"></p>
+      <div class="map-tabs" id="map-tabs" role="group" aria-label="maps"></div>
+      <figure class="map-fig">
+        <img id="map-img" alt="">
+        <figcaption id="map-cap"></figcaption>
+      </figure>
+    </div>
+
+    <!-- Sun and SPF: local advice from the visitor's own picks, nothing is sent anywhere -->
+    <div class="card sun" id="sun">
+      <h3 data-i18n="sunTitle"></h3>
+      <p class="note" data-i18n="sunLead"></p>
+      <p class="pick-label" data-i18n="sunTypeLabel"></p>
+      <div class="pick ph-row" id="sun-types" role="group"></div>
+      <p class="note" id="sun-type-text"></p>
+      <p class="pick-label" data-i18n="sunUvLabel"></p>
+      <div class="pick" id="sun-uv" role="group"></div>
+      <p class="pick-label" data-i18n="sunSpfLabel"></p>
+      <div class="pick" id="sun-spf" role="group"></div>
+      <ul class="sun-lines" id="sun-lines" aria-live="polite"></ul>
+      <p class="disclaimer" data-i18n="sunNote"></p>
+    </div>
+
+    <!-- Mina's chat -->
     <div class="card chat" id="chat" hidden>
       <div class="chat-head">
+        <svg class="mina-mini" id="chat-mina" aria-hidden="true" focusable="false"></svg>
         <h3 data-i18n="chatTitle"></h3>
         <button type="button" class="btn ghost small" id="btn-chat-close" data-i18n="chatClose"></button>
       </div>
@@ -136,7 +172,8 @@
     </div>
 
     <div class="row wrap center">
-      <button type="button" class="btn primary" id="btn-chat" data-i18n="startChat"></button>
+      <button type="button" class="btn primary" id="btn-pdf" data-i18n="pdfButton"></button>
+      <button type="button" class="btn soft" id="btn-chat" data-i18n="startChat"></button>
       <button type="button" class="btn soft" id="btn-again" data-i18n="scanAgain"></button>
       <button type="button" class="btn ghost" id="btn-delete" data-i18n="deletePhoto"></button>
       <a class="btn ghost" href="mailto:tofflerdev@proton.me" data-i18n="contact"></a>

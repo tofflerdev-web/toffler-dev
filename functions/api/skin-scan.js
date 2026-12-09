@@ -14,6 +14,10 @@
 
 const UPSTREAM = "https://facial-scan.aihealthpred.com/v1/scan/analyze";
 const OPTIONS_JSON = '{"include_confidence":true,"include_text":false}';
+// Opt-in (header X-Skin-Views: 1): the same scan plus four image views. Adds ~5 s and a bigger answer.
+const VIEW_KEYS = ["uv_simulated", "red_areas", "brown_spots", "pores_marked"];
+const OPTIONS_VIEWS_JSON = `{"include_confidence":true,"include_text":false,"visual_views":${JSON.stringify(VIEW_KEYS)}}`;
+const MAX_VIEW_CHARS = 2_500_000; // per image, as base64 text
 const MAX_BODY_CHARS = 6_000_000; // a 4 MB image is ~5.4 MB as base64
 const HEAD = /^\{"image":"data:image\/(jpeg|png|webp);base64,/;
 const TIMEOUT_MS = 25_000;
@@ -74,6 +78,24 @@ export function pickAnalysis(a) {
   };
 }
 
+// Keep only the four views we show, as plain JPEG/PNG data URIs plus their small numbers.
+// Checked by prefix and size only: no regex over megabytes (free plan CPU budget), and an
+// <img> can never run a data:image/jpeg|png URI as code.
+export function pickViews(v) {
+  if (!v || typeof v !== "object") return null;
+  const out = {};
+  for (const k of VIEW_KEYS) {
+    const x = v[k];
+    if (!x || typeof x.image !== "string" || x.image.length > MAX_VIEW_CHARS) continue;
+    if (!/^data:image\/(jpeg|png);base64,/.test(x.image.slice(0, 32))) continue;
+    out[k] = { image: x.image };
+    if (num(x.count) !== null) out[k].count = x.count;
+    if (num(x.coverage) !== null) out[k].coverage = x.coverage;
+    if (k === "uv_simulated") out[k].simulated = true;
+  }
+  return Object.keys(out).length ? out : null;
+}
+
 export async function handle(request, env) {
   if (request.method !== "POST") return fail(405, "METHOD");
   const key = env && env.SCANSKIN_API_KEY;
@@ -97,7 +119,8 @@ export async function handle(request, env) {
     request.headers.get("CF-Connecting-IP"));
   if (!human) return fail(403, "BOT_CHECK");
 
-  const body = `{"image":"data:image/${head[1]};base64,${b64}","options":${OPTIONS_JSON}}`;
+  const wantViews = request.headers.get("X-Skin-Views") === "1";
+  const body = `{"image":"data:image/${head[1]};base64,${b64}","options":${wantViews ? OPTIONS_VIEWS_JSON : OPTIONS_JSON}}`;
 
   let up;
   try {
@@ -118,11 +141,13 @@ export async function handle(request, env) {
     const analysis = pickAnalysis(data.data.analysis);
     if (!analysis) return fail(502, "UPSTREAM_SHAPE");
     const iq = (data.data.engineMeta && data.data.engineMeta.imageQuality) || {};
+    const views = wantViews ? pickViews(data.data.views || (data.data.analysis && data.data.analysis.views)) : null;
     return reply(200, {
       success: true,
       data: {
         scanId: str(data.data.scanId, 64),
         analysis,
+        ...(views ? { views } : {}),
         engineMeta: {
           version: str(data.data.engineMeta && data.data.engineMeta.version, 30),
           imageQuality: { qualityConfidence: num(iq.qualityConfidence), underEyeObstructed: iq.underEyeObstructed === true },

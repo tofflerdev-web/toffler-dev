@@ -3,16 +3,21 @@
 // the only analysis call is analyse() in scanner.js.
 
 import {
-  STRINGS, METRIC_NAMES, SKIN_TYPES, BANDS, TIPS, REJECTIONS, LANGS, fill, labelText,
-} from "./strings.js?v=19";
+  STRINGS, METRIC_NAMES, SKIN_TYPES, BANDS, TIPS, REJECTIONS, LANGS, fill, labelText, PHOTOTYPE_TEXT, UV_KEYS,
+} from "./strings.js?v=20";
+import { drawMina, moodFor, highlights } from "./mina.js?v=20";
+import { PHOTOTYPES, DEFAULT_PHOTOTYPE, UV_LEVELS, DEFAULT_UV, SPF_OPTIONS, sunAdvice } from "./sun.js?v=20";
+import { buildReport } from "./report.js?v=20";
 import {
   analyse, analyseReal, band, confidenceLevel, rejectionReason, summarise, METRICS,
   MAX_UPLOAD_BYTES, TARGET_LONG_SIDE,
-} from "./scanner.js?v=19";
+} from "./scanner.js?v=20";
 
 const LANG_KEY = "toffler-skin-lang";
 // Cloudflare Turnstile (bot check). The site key is public by design; the secret lives in the relay.
 const TURNSTILE_SITEKEY = "0x4AAAAAAGkPveRNKoAmjxxA";
+// Skin maps (engine image views) are opt-in until proven on the live engine: add ?views=1 to the page URL.
+const VIEWS_ON = new URLSearchParams(location.search).get("views") === "1";
 const $ = (id) => document.getElementById(id);
 
 const state = {
@@ -20,6 +25,11 @@ const state = {
   stream: null,     // camera MediaStream
   photoUrl: null,   // blob: URL of the analysed photo
   result: null,     // last successful analysis
+  demo: false,      // true when the result is ?mock= example data
+  views: null,      // engine image views (real scan with ?views=1 only), kept in memory
+  phototype: DEFAULT_PHOTOTYPE,
+  uv: DEFAULT_UV,
+  spf: 30,
   timers: [],
 };
 
@@ -46,6 +56,7 @@ function setLang(lang) {
   $("privacy-link").href = privacy;
   $("privacy-foot").href = privacy;
   document.title = t("title") + " - toffler.dev";
+  renderSun();
   if (state.result) renderResults(state.result);
   if (!$("chat").hidden && state.result) rerenderChat();
   const err = $("error-text");
@@ -208,7 +219,7 @@ async function runAnalysis(img) {
       res = await analyse(img, { force });
     } else {
       const token = await getTurnstileToken();
-      res = token ? await analyseReal(img, { token }) : { ok: false, status: 403, body: { error: { code: "BOT_CHECK" } } };
+      res = token ? await analyseReal(img, { token, views: VIEWS_ON }) : { ok: false, status: 403, body: { error: { code: "BOT_CHECK" } } };
     }
   } catch (e) {
     res = { ok: false, status: 0, body: null };
@@ -216,6 +227,8 @@ async function runAnalysis(img) {
   state.timers.forEach(clearTimeout); state.timers = [];
   if (res.ok && res.body && res.body.success) {
     state.result = res.body.data.analysis;
+    state.demo = !!res.body.simulated;
+    state.views = (res.body.data.views && typeof res.body.data.views === "object") ? res.body.data.views : null;
     // Real scan: "AI SCAN COMPLETE". A ?mock= demo still says DEMO DATA, so invented numbers never pass as a real scan.
     $("results-done").hidden = !!res.body.simulated;
     $("results-sim").hidden = !res.body.simulated;
@@ -292,6 +305,148 @@ function renderResults(a) {
     li.append(el("strong", null, METRIC_NAMES[L][id] + ": "), document.createTextNode(TIPS[L][id]));
     tips.append(li);
   }
+  renderMina(a);
+  renderMaps();
+  $("btn-pdf").disabled = false;
+}
+
+// ---------- Mina: face and words follow the score ----------
+function minaVars(a) {
+  const L = state.lang;
+  const { best, weak } = highlights(a, METRICS, confidenceLevel);
+  const name = (id) => METRIC_NAMES[L][id || "hydration"].toLowerCase();
+  const bestScore = best && a.metrics[best] ? a.metrics[best].score : a.overallHealthScore;
+  return { score: a.overallHealthScore, best: name(best), bestScore, weak: name(weak || best) };
+}
+function minaLine(a) {
+  const mood = moodFor(a.overallHealthScore);
+  return fill(t("mina" + mood[0].toUpperCase() + mood.slice(1)), minaVars(a));
+}
+function renderMina(a) {
+  const mood = moodFor(a.overallHealthScore);
+  drawMina(document, $("mina-art"), mood);
+  $("mina-text").textContent = minaLine(a);
+}
+
+// ---------- Sun & SPF (local advice from the visitor's own picks) ----------
+function pickBtn(cls, text, pressed, onClick, extra) {
+  const b = el("button", cls, text);
+  b.type = "button";
+  b.setAttribute("aria-pressed", String(pressed));
+  if (extra) for (const [k, v] of Object.entries(extra)) b.setAttribute(k, v);
+  b.addEventListener("click", onClick);
+  return b;
+}
+function sunLines() {
+  const adv = sunAdvice(state.phototype, state.uv, state.spf);
+  const lines = [];
+  lines.push(adv.unprotected.unlimited ? t("sunBurnNone") : fill(t("sunBurn"), { min: adv.unprotected.minutes }));
+  if (state.spf > 0) {
+    lines.push(adv.protectedFor.unlimited ? fill(t("sunProtNone"), { spf: state.spf }) : fill(t("sunProt"), { spf: state.spf, min: adv.protectedFor.minutes }));
+  }
+  lines.push(fill(t("sunRec"), { spf: adv.recommended }));
+  return lines;
+}
+function renderSun() {
+  const L = state.lang;
+  const types = $("sun-types"); types.replaceChildren();
+  for (const p of PHOTOTYPES) {
+    types.append(pickBtn("chip-btn ph", p, state.phototype === p, () => { state.phototype = p; renderSun(); }, { "data-ph": p, title: PHOTOTYPE_TEXT[L][p] }));
+  }
+  $("sun-type-text").textContent = `${state.phototype} · ${PHOTOTYPE_TEXT[L][state.phototype]}. ${t("sunTypeNote")}`;
+  const uv = $("sun-uv"); uv.replaceChildren();
+  for (const k of Object.keys(UV_LEVELS)) uv.append(pickBtn("chip-btn", t(UV_KEYS[k]), state.uv === k, () => { state.uv = k; renderSun(); }));
+  const spf = $("sun-spf"); spf.replaceChildren();
+  for (const s of SPF_OPTIONS) spf.append(pickBtn("chip-btn", s ? `SPF ${s}` : t("sunSpfNone"), state.spf === s, () => { state.spf = s; renderSun(); }));
+  const lines = sunLines();
+  const ul = $("sun-lines"); ul.replaceChildren();
+  lines.forEach((l, i) => ul.append(el("li", i === lines.length - 1 ? "rec" : null, l)));
+}
+
+// ---------- skin maps: only the views the engine really returned ----------
+const MAP_ORDER = ["uv_simulated", "red_areas", "brown_spots", "pores_marked"];
+let mapView = null;
+function mapCaption(key, v) {
+  let cap = t("map" + key[0].toUpperCase() + key.slice(1));
+  const count = key === "pores_marked" ? v.count : null;
+  if (count != null) cap += " · " + fill(t("mapCount"), { n: count });
+  if (key === "uv_simulated") cap += " · " + t("mapUvNote");
+  return cap;
+}
+function renderMaps() {
+  const card = $("maps");
+  const keys = state.views ? MAP_ORDER.filter((k) => state.views[k] && typeof state.views[k].image === "string") : [];
+  card.hidden = keys.length === 0;
+  if (!keys.length) return;
+  if (!keys.includes(mapView)) mapView = keys[0];
+  const tabs = $("map-tabs"); tabs.replaceChildren();
+  for (const k of keys) {
+    tabs.append(pickBtn("chip-btn", t("map" + k[0].toUpperCase() + k.slice(1)), mapView === k, () => { mapView = k; renderMaps(); }));
+  }
+  $("map-img").src = state.views[mapView].image;
+  $("map-img").alt = t("map" + mapView[0].toUpperCase() + mapView.slice(1));
+  $("map-cap").textContent = mapCaption(mapView, state.views[mapView]);
+}
+
+// ---------- PDF report (built here in the browser; the photo is NOT in it) ----------
+function buildReportData() {
+  const a = state.result, L = state.lang;
+  const bandKey = band(a.overallHealthScore);
+  const { concerns, strengths } = summarise(a);
+  const now = new Date();
+  const adv = sunAdvice(state.phototype, state.uv, state.spf);
+  const tipIds = concerns.length ? concerns.map((x) => x.id) : ["hydration", "pigmentation"];
+  return {
+    lang: L,
+    title: t("pdfTitle"), sub: t("pdfSub"), dateLabel: t("pdfDate"),
+    date: now.toLocaleDateString(L === "it" ? "it-IT" : "en-GB"), dateObj: now,
+    tag: state.demo ? t("resultsSim") : t("resultsDone"), demo: state.demo, demoNote: t("pdfDemoNote"),
+    score: a.overallHealthScore, band: bandKey, bandText: BANDS[L][bandKey], overallLabel: t("overall"),
+    skinTypeLabel: t("skinType"), skinType: SKIN_TYPES[L][a.cosmeticSkinType] || a.cosmeticSkinType,
+    mood: moodFor(a.overallHealthScore), minaName: t("minaName"), minaRole: t("minaRole"), minaText: minaLine(a),
+    metricsTitle: t("yourMetrics"),
+    metrics: METRICS.map((id) => {
+      const mt = a.metrics[id], lvl = confidenceLevel(mt.confidence);
+      const none = lvl === "verylow";
+      return {
+        name: METRIC_NAMES[L][id], muted: none, band: band(mt.score), fill: none ? 0 : mt.score,
+        value: none ? t("notAssessed") : `${mt.score} · ${labelText(id, mt.label, L)}`,
+        note: lvl === "low" ? t("lowConfidence") : "",
+      };
+    }),
+    strengthsTitle: t("strengths"), strengths: strengths.map((x) => METRIC_NAMES[L][x.id]),
+    concernsTitle: t("concerns"), concerns: concerns.map((x) => METRIC_NAMES[L][x.id]), noConcerns: t("noConcerns"),
+    detailsTitle: t("pdfDetails"), tipsTitle: t("tips"),
+    tips: tipIds.map((id) => ({ name: METRIC_NAMES[L][id], text: TIPS[L][id] })),
+    sun: {
+      title: t("sunTitle"), note: t("sunNote"), lines: sunLines(),
+      summary: `${t("sunTypeLabel")}: ${adv.type} · UV: ${t(UV_KEYS[adv.level])} · ${adv.spf ? "SPF " + adv.spf : t("sunSpfNone")}`,
+    },
+    disclaimer: t("disclaimer"), noPhoto: t("pdfNoPhoto"), contactLine: "tofflerdev@proton.me",
+    poweredBy: t("poweredBy"),
+    // One source of truth for the partner link: the footer anchor itself.
+    poweredUrl: document.querySelector("a.powered").href,
+    pageLabel: t("pdfPage"),
+  };
+}
+
+function downloadPdf() {
+  if (!state.result) return;
+  try {
+    const bytes = buildReport(buildReportData());
+    const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${t("pdfFile")}-${new Date().toISOString().slice(0, 10)}.pdf`;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 15000);
+    toast(t("pdfSaved"));
+  } catch (e) {
+    console.error("pdf report failed", e && e.message);
+    toast(t("pdfError"));
+  }
 }
 
 // ---------- simulated chat (local answers built from the results) ----------
@@ -343,6 +498,7 @@ function openChat() {
   chatLog.length = 0;
   $("chat").hidden = false;
   $("btn-chat").hidden = true;
+  drawMina(document, $("chat-mina"), moodFor(state.result.overallHealthScore));
   rerenderChat();
   $("chat").scrollIntoView({ behavior: "smooth", block: "start" });
 }
@@ -352,6 +508,12 @@ function forgetPhoto() {
   if (state.photoUrl) URL.revokeObjectURL(state.photoUrl);
   state.photoUrl = null;
   state.result = null;
+  state.views = null;
+  state.demo = false;
+  const mi = $("map-img");
+  if (mi) mi.removeAttribute("src");
+  if ($("maps")) $("maps").hidden = true;
+  if ($("btn-pdf")) $("btn-pdf").disabled = true;
   const p = $("photo");
   if (p) p.removeAttribute("src");
   chatLog.length = 0;
@@ -378,6 +540,7 @@ function init() {
   $("btn-snap").addEventListener("click", snap);
   $("file-input").addEventListener("change", onFile);
   $("btn-chat").addEventListener("click", openChat);
+  $("btn-pdf").addEventListener("click", downloadPdf);
   $("btn-chat-close").addEventListener("click", () => { $("chat").hidden = true; $("btn-chat").hidden = false; });
   for (const b of document.querySelectorAll("[data-q]")) b.addEventListener("click", () => ask(b.dataset.q));
   $("btn-again").addEventListener("click", () => { resetAll(); show("capture"); });
