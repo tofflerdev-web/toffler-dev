@@ -315,7 +315,8 @@ function minaVars(a) {
   const L = state.lang;
   const { best, weak } = highlights(a, METRICS, confidenceLevel);
   const name = (id) => METRIC_NAMES[L][id || "hydration"].toLowerCase();
-  return { score: a.overallHealthScore, best: name(best), weak: name(weak || best) };
+  const bestScore = best && a.metrics[best] ? a.metrics[best].score : a.overallHealthScore;
+  return { score: a.overallHealthScore, best: name(best), bestScore, weak: name(weak || best) };
 }
 function minaLine(a) {
   const mood = moodFor(a.overallHealthScore);

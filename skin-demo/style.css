@@ -268,7 +268,7 @@ dialog a { color: #7a62c9; }
   .powered::before { content: "·"; margin-right: 10px; font-weight: 400; color: var(--dim); }
   .toast { bottom: 76px; }
 }
-.toast { bottom: 84px; }
+.toast { bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 10; }
 
 @media (max-width: 640px) {
   .mina { grid-template-columns: 1fr; justify-items: center; text-align: center; }

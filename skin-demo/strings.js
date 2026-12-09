@@ -98,9 +98,9 @@ export const STRINGS = {
     // Mina, the chibi stylist
     minaName: "Mina",
     minaRole: "la tua stylist della pelle",
-    minaExcellent: "Wow, {score} su 100! La tua pelle sta benissimo e la tua stella è: {best}. Continua così!",
-    minaGood: "Che bel risultato: {score} su 100! Il tuo punto di forza: {best}. Con un piccolo aiuto su {weak} sarai al top.",
-    minaModerate: "Sei a {score} su 100: una buona base! Il tuo punto migliore: {best}. Lavoriamo insieme su: {weak}.",
+    minaExcellent: "Wow, {score} su 100! La tua pelle sta benissimo. Il tuo punteggio migliore: {best}, {bestScore}/100. Continua così!",
+    minaGood: "Che bel risultato: {score} su 100! Il tuo punteggio migliore: {best}, {bestScore}/100. Un po' di cura in più per {weak} e sarai al top.",
+    minaModerate: "Sei a {score} su 100: una buona base! Il tuo punteggio migliore: {best}, {bestScore}/100. Dedichiamo un po' di cura a {weak}, insieme.",
     minaPoor: "Sei a {score} su 100, e va benissimo come punto di partenza. Iniziamo da {weak}: piccoli gesti ogni giorno fanno la differenza!",
     minaSevere: "Ti dico la verità con dolcezza: oggi la lettura è {score} su 100. Non è una diagnosi. Costruiamo una routine semplice e, se vuoi, parlane con un dermatologo.",
     // Sun and SPF card
@@ -225,9 +225,9 @@ export const STRINGS = {
     // Mina, the chibi stylist
     minaName: "Mina",
     minaRole: "your skin stylist",
-    minaExcellent: "Wow, {score} out of 100! Your skin is doing great and your star is: {best}. Keep it up!",
-    minaGood: "Lovely result: {score} out of 100! Your strong point: {best}. A little help on {weak} and you'll be at the top.",
-    minaModerate: "You're at {score} out of 100: a good base! Your best point: {best}. Let's work on: {weak}.",
+    minaExcellent: "Wow, {score} out of 100! Your skin is doing great. Your best score: {best}, {bestScore}/100. Keep it up!",
+    minaGood: "Lovely result: {score} out of 100! Your best score: {best}, {bestScore}/100. A little extra care for {weak} and you'll be at the top.",
+    minaModerate: "You're at {score} out of 100: a good base! Your best score: {best}, {bestScore}/100. Let's give some care to {weak} together.",
     minaPoor: "You're at {score} out of 100, and that's a perfectly fine place to start. Let's begin with {weak}: small daily habits make the difference!",
     minaSevere: "I'll be honest, gently: today's reading is {score} out of 100. It's not a diagnosis. Let's build a simple routine and, if you like, talk to a dermatologist.",
     // Sun and SPF card

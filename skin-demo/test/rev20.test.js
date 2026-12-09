@@ -200,6 +200,20 @@ test("Mina's lines exist in both languages for every band and mention the score"
   assert.match(STRINGS.it.minaSevere, /non è una diagnosi/i);
 });
 
+test("Mina's best-score line carries the number, so a problem-named metric (redness 95) never reads backwards", () => {
+  for (const lang of ["it", "en"]) for (const m of ["excellent", "good", "moderate"]) {
+    assert.ok(STRINGS[lang]["mina" + m[0].toUpperCase() + m.slice(1)].includes("{bestScore}"), `${lang} ${m}`);
+  }
+  assert.ok(stripJs(src("app.js")).includes("bestScore"));
+});
+
+test("the toast sits above the sticky credit bar", () => {
+  const css = stripCss(src("style.css"));
+  assert.ok(/\.toast\s*\{\s*bottom:\s*calc\(84px \+ env\(safe-area-inset-bottom\)\);\s*z-index:\s*10;\s*\}/.test(css));
+  const foot = /\.foot\s*\{[^}]*z-index:\s*(\d+)/.exec(css);
+  assert.ok(Number(foot[1]) < 10);
+});
+
 test("Mina highlights pick best and weakest readable metric, skipping very-low-confidence ones", () => {
   const a = JSON.parse(JSON.stringify(PROFILES.oily));
   a.metrics.darkCircles = { score: 1, label: "x", confidence: 0.1 };
