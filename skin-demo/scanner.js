@@ -102,7 +102,7 @@ export async function toDataUri(blob) {
 
 // Real scan. Returns { ok, status, body }. On ANY failure it returns ok:false:
 // it never falls back to example results, which would show invented numbers as real.
-export async function analyseReal(imageBlob, { fetchImpl = globalThis.fetch, token = "" } = {}) {
+export async function analyseReal(imageBlob, { fetchImpl = globalThis.fetch, token = "", views = false } = {}) {
   if (!imageBlob || typeof imageBlob.size !== "number") {
     return { ok: false, status: 400, body: { success: false, error: { code: "BAD_REQUEST", details: [] } } };
   }
@@ -110,7 +110,7 @@ export async function analyseReal(imageBlob, { fetchImpl = globalThis.fetch, tok
     const image = await toDataUri(imageBlob);
     const res = await fetchImpl(RELAY_URL, {
       method: "POST",
-      headers: { "Content-Type": "application/json", "X-Turnstile-Token": token || "" },
+      headers: { "Content-Type": "application/json", "X-Turnstile-Token": token || "", ...(views ? { "X-Skin-Views": "1" } : {}) },
       body: JSON.stringify({ image }),
       credentials: "same-origin",
     });
