@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>toffler.dev merch — edizione 2027 (anteprima)</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#fffaf5">
+<style>
+:root{--bg:#fffaf5;--panel:#fff;--line:#f1e4dc;--text:#3d3440;--dim:#7a6e80;--peach:#f4a98f;--peach-soft:#fde3d8;--mint-soft:#dcf3ea;--lilac-soft:#ece6fb;--butter:#f6d28b;--blue:#2f6fd0;--shadow:0 10px 30px rgba(196,140,120,.14),0 2px 6px rgba(196,140,120,.08);color-scheme:light}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:ui-rounded,"SF Pro Rounded","Nunito","Quicksand","Segoe UI",system-ui,sans-serif;color:var(--text);line-height:1.55;min-height:100vh;background:radial-gradient(1200px 600px at 10% -10%,var(--peach-soft),transparent 60%),radial-gradient(900px 500px at 110% 10%,var(--lilac-soft),transparent 60%),radial-gradient(900px 600px at 50% 120%,var(--mint-soft),transparent 60%),var(--bg)}
+.wrap{max-width:920px;margin:0 auto;padding:0 16px}
+header.wrap{display:flex;align-items:center;gap:10px;padding-top:18px;padding-bottom:6px}
+.brand{font-weight:800;font-size:20px;color:var(--text);text-decoration:none}
+.brand span{color:var(--peach)}
+.badge{font-size:11px;font-weight:800;letter-spacing:.08em;background:var(--butter);color:#6b4a12;padding:4px 10px;border-radius:999px}
+button{font:inherit;color:inherit;cursor:pointer}
+.lang{margin-left:auto;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 14px;font-weight:700;font-size:13px}
+h1{font-size:clamp(28px,6vw,44px);line-height:1.15;margin:26px 0 8px;letter-spacing:-.02em}
+.sub{color:var(--dim);max-width:52ch}
+.product{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin:28px 0;align-items:start}
+@media(max-width:700px){.product{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:26px;box-shadow:var(--shadow)}
+.shot{overflow:hidden}
+.shot img{display:block;width:100%;height:auto}
+.thumbs{display:flex;gap:10px;margin-top:12px}
+.thumbs button{width:72px;height:72px;border-radius:18px;overflow:hidden;border:3px solid transparent;background:var(--panel);padding:0}
+.thumbs button[aria-pressed="true"]{border-color:var(--peach)}
+.thumbs img{width:100%;height:100%;object-fit:cover}
+.info{padding:24px}
+h2{font-size:24px;line-height:1.25}
+.price{font-size:34px;font-weight:800;margin-top:10px}
+.price small{font-size:14px;font-weight:600;color:var(--dim);margin-left:8px}
+.edition{display:inline-block;margin-top:12px;background:var(--lilac-soft);border-radius:999px;padding:5px 14px;font-weight:700;font-size:14px}
+ul{margin:16px 0 0 18px;color:var(--dim)}
+fieldset{border:0;margin-top:20px}
+legend{font-weight:800;margin-bottom:8px}
+.sizes{display:flex;gap:8px;flex-wrap:wrap}
+.sizes button{min-width:52px;height:46px;border-radius:16px;border:2px solid var(--line);background:var(--panel);font-weight:800}
+.sizes button[aria-pressed="true"]{border-color:var(--peach);background:var(--peach-soft)}
+.buy{display:block;width:100%;margin-top:20px;border:0;border-radius:999px;padding:15px;font-weight:800;font-size:17px;background:var(--peach);color:#43241a;box-shadow:var(--shadow)}
+.note{margin-top:12px;font-size:14px;color:var(--dim);min-height:1.6em}
+.next{padding:22px;text-align:center;border-style:dashed;margin-bottom:26px}
+.next b{display:block;font-size:19px}
+.next span{color:var(--dim)}
+footer.wrap{text-align:center;color:var(--dim);font-size:13px;padding-top:6px;padding-bottom:30px}
+footer a{color:var(--blue)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <a class="brand" href="/">toffler<span>.dev</span></a>
+  <span class="badge" data-t="badge">ANTEPRIMA</span>
+  <button class="lang" id="lang" type="button">EN</button>
+</header>
+<main class="wrap">
+  <h1 data-t="title">Merch, edizione 2027</h1>
+  <p class="sub" data-t="sub">Solo 35 magliette. Ogni maglietta aiuta a pagare gli strumenti AI con cui costruiamo siti e progetti per le attività locali.</p>
+
+  <section class="product">
+    <div>
+      <div class="card shot"><img id="main" src="img/tee1.jpg" width="1000" height="1250" alt="T-shirt bianca con una ragazza chibi dai capelli blu che mangia riso"></div>
+      <div class="thumbs">
+        <button type="button" data-src="img/tee1.jpg" aria-pressed="true" aria-label="T-shirt"><img src="img/tee1.jpg" alt=""></button>
+        <button type="button" data-src="img/tee1-print.jpg" aria-pressed="false" aria-label="Print"><img src="img/tee1-print.jpg" alt=""></button>
+      </div>
+    </div>
+    <div class="card info">
+      <h2 data-t="name">Rice Bowl Tee · #1</h2>
+      <p class="price">€30<small data-t="ship">+ spedizione</small></p>
+      <span class="edition" data-t="edition">Edizione limitata: 35 pezzi in tutto</span>
+      <ul>
+        <li data-t="f1">T-shirt bianca</li>
+        <li data-t="f2">Stampa a colori sul davanti</li>
+        <li data-t="f3">toffler.dev sul retro</li>
+      </ul>
+      <fieldset>
+        <legend data-t="size">Taglia</legend>
+        <div class="sizes">
+          <button type="button" aria-pressed="false">S</button>
+          <button type="button" aria-pressed="false">M</button>
+          <button type="button" aria-pressed="false">L</button>
+          <button type="button" aria-pressed="false">XL</button>
+        </div>
+      </fieldset>
+      <button class="buy" id="buy" type="button" data-t="buy">Prenota la tua</button>
+      <p class="note" id="note" role="status"></p>
+    </div>
+  </section>
+
+  <div class="card next">
+    <b data-t="next">Design #2 in arrivo ✨</b>
+    <span data-t="nextsub">Stiamo preparando il secondo campione.</span>
+  </div>
+</main>
+<footer class="wrap" data-t="foot">Pagina di prova: non è ancora possibile ordinare e non viene raccolto nessun dato.</footer>
+<script>
+(function(){
+  var T={
+    it:{badge:"ANTEPRIMA",title:"Merch, edizione 2027",sub:"Solo 35 magliette. Ogni maglietta aiuta a pagare gli strumenti AI con cui costruiamo siti e progetti per le attività locali.",name:"Rice Bowl Tee · #1",ship:"+ spedizione",edition:"Edizione limitata: 35 pezzi in tutto",f1:"T-shirt bianca",f2:"Stampa a colori sul davanti",f3:"toffler.dev sul retro",size:"Taglia",buy:"Prenota la tua",next:"Design #2 in arrivo ✨",nextsub:"Stiamo preparando il secondo campione.",foot:"Pagina di prova: non è ancora possibile ordinare e non viene raccolto nessun dato.",pick:"Scegli prima una taglia 🙂",soon:function(s){return "Taglia "+s+": lo store apre presto!"},alt:"T-shirt bianca con una ragazza chibi dai capelli blu che mangia riso"},
+    en:{badge:"PREVIEW",title:"Merch, 2027 edition",sub:"Only 35 tees. Each one helps pay for the AI tools we use to build websites and projects for local businesses.",name:"Rice Bowl Tee · #1",ship:"+ shipping",edition:"Limited edition: 35 pieces in total",f1:"White T-shirt",f2:"Full colour front print",f3:"toffler.dev on the back",size:"Size",buy:"Reserve yours",next:"Design #2 coming soon ✨",nextsub:"The second sample is on its way.",foot:"Test page: you can't order yet and no data is collected.",pick:"Pick a size first 🙂",soon:function(s){return "Size "+s+": the store opens soon!"},alt:"White T-shirt with a blue-haired chibi girl eating rice"}
+  };
+  var lang="it",size=null,asked=false;
+  function $(i){return document.getElementById(i)}
+  function note(){$("note").textContent=!asked?"":size?T[lang].soon(size):T[lang].pick}
+  function render(){
+    document.documentElement.lang=lang;
+    document.querySelectorAll("[data-t]").forEach(function(e){e.textContent=T[lang][e.dataset.t]});
+    $("main").alt=T[lang].alt;
+    $("lang").textContent=lang==="it"?"EN":"IT";
+    note();
+  }
+  function press(list,on){list.forEach(function(b){b.setAttribute("aria-pressed",String(b===on))})}
+  $("lang").onclick=function(){lang=lang==="it"?"en":"it";render()};
+  var sizes=document.querySelectorAll(".sizes button"),thumbs=document.querySelectorAll(".thumbs button");
+  sizes.forEach(function(b){b.onclick=function(){size=b.textContent;press(sizes,b);note()}});
+  thumbs.forEach(function(b){b.onclick=function(){$("main").src=b.dataset.src;press(thumbs,b)}});
+  $("buy").onclick=function(){asked=true;note()};
+})();
+</script>
+</body>
+</html>
