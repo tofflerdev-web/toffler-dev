@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -330,8 +330,8 @@
   }
 </style>
 <script>
-/* theme: applied before first paint so a saved light choice never flashes dark. Default = dark. */
-try{if(localStorage.getItem("toffler-theme")==="light"){document.documentElement.setAttribute("data-theme","light");document.getElementById("tc").content="#eceff3"}}catch(e){}
+/* theme: applied before first paint. Default = LIGHT (12-12); only a saved "dark" choice gives the dark look. */
+(function(d){d.setAttribute("data-theme","light");document.getElementById("tc").content="#eceff3";try{if(localStorage.getItem("toffler-theme")==="dark"){d.removeAttribute("data-theme");document.getElementById("tc").content="#04050a"}}catch(e){}})(document.documentElement);
 </script>
 <script>
 /* QR scans: Cloudflare Web Analytics drops query strings, so file ?utm_source=card

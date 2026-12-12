@@ -1,12 +1,11 @@
 /* toffler.dev shared theme. Loaded synchronously in <head> so the saved choice is
    applied before first paint. Choice = localStorage "toffler-theme" (light|dark, set by the
-   homepage button or by the footer button this script adds); with nothing saved each page keeps
-   its own native look (<html data-native="light"> for the paper pages, dark otherwise). */
+   homepage button or by the footer button this script adds). Default for every visitor with
+   nothing saved = LIGHT (changed 2026-12-12; before, pages without data-native opened dark). */
 (function(){
 "use strict";
 var KEY="toffler-theme", d=document.documentElement;
-var native=d.getAttribute("data-native")==="light"?"light":"dark";
-var theme=native;
+var theme="light";
 try{var s=localStorage.getItem(KEY); if(s==="light"||s==="dark") theme=s;}catch(e){}
 d.setAttribute("data-theme",theme);
 
