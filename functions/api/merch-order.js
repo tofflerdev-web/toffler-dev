@@ -1,0 +1,27 @@
+// POST /api/merch-order - validate the cart, hold the pieces (atomic), create the PayPal order. Returns { id }.
+import { validateCart, reserve, setStatus, ipHash, sameOrigin, configured, accessToken, pp, orderBody, json } from "../_lib/merch.js";
+
+export async function onRequestPost({ request, env }) {
+  if (!configured(env)) return json({ error: "closed" }, 503);
+  if (!sameOrigin(request)) return json({ error: "forbidden" }, 403);
+  if (+(request.headers.get("content-length") || 0) > 4096) return json({ error: "too_big" }, 413);
+  let body;
+  try { body = await request.json(); } catch { return json({ error: "bad_json" }, 400); }
+  const cart = validateCart(body);
+  if (!cart.ok) return json({ error: cart.error }, 400);
+
+  const ref = crypto.randomUUID();
+  const held = await reserve(env.MERCH_DB, ref, cart, await ipHash(request));
+  if (!held.ok) return json({ error: held.error, remaining: held.remaining ?? 0 }, 409);
+
+  try {
+    const token = await accessToken(env);
+    const r = await pp(env, "/v2/checkout/orders", { method: "POST", token, body: orderBody(ref, cart), headers: { "PayPal-Request-Id": ref } });
+    if (r.status !== 201 || !r.data?.id) throw new Error("paypal_create_" + r.status);
+    await env.MERCH_DB.prepare("UPDATE orders SET paypal_order_id=? WHERE ref=?").bind(r.data.id, ref).run();
+    return json({ id: r.data.id, total: cart.total, shipping: cart.shipping });
+  } catch {
+    await setStatus(env.MERCH_DB, ref, "released"); // PayPal failed: give the pieces back at once
+    return json({ error: "paypal_unavailable" }, 502);
+  }
+}
