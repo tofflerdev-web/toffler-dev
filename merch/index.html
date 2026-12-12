@@ -109,7 +109,7 @@ select{font:inherit;border:2px solid var(--line);border-radius:14px;padding:9px 
 (function(){
   "use strict";
   var PRICE=3000, CAP=35;
-  var SIZE_CHART=null; /* [{size:"S",chest:"..",length:".."}] - fill from the printer's blank; null shows "coming soon" */
+  var SIZE_CHART=[{size:"S",w:"46",len:"71"},{size:"M",w:"51",len:"74"},{size:"L",w:"56",len:"76"},{size:"XL",w:"61",len:"79"}]; /* regular unisex tee, laid flat (Gildan 5000 spec, inches to cm); confirm against the printer's blank */
   var EUROPE=["AT","BE","BG","HR","CY","CZ","DK","EE","FI","FR","DE","GR","HU","IE","LV","LT","LU","MT","NL","PL","PT","RO","SK","SI","ES","SE","IS","LI","NO","CH","GB","MC","SM"];
   var PRODUCTS=[
     {id:"ricebowl",name:"Rice Bowl Tee · #1",imgs:[["img/tee1.jpg","tee"],["img/tee1-mock.webp","mock"],["img/tee1-print.jpg","print"]],
@@ -120,7 +120,7 @@ select{font:inherit;border:2px solid var(--line);border-radius:14px;padding:9px 
   var T={
     it:{title:"Chibi tee run · edizione limitata",sub:"Solo 35 magliette in tutto, su tutti i design e le taglie. Finite quelle, questa serie chiude. Ogni maglietta aiuta a pagare gli strumenti AI con cui costruiamo siti e progetti per le attività locali.",
       price:"+ spedizione",edition:"Edizione limitata: 35 pezzi in tutto",f1:"T-shirt bianca, taglie S M L XL",f2:"Stampa a colori sul davanti",f3:"Stampata su ordinazione, pronta in circa 24 ore",size:"Taglia",add:"Aggiungi al carrello",pick:"Scegli una taglia.",added:"Aggiunta al carrello ✓",
-      chart:"Tabella taglie",chartSoon:"Misure in arrivo: scrivici se hai dubbi sulla taglia.",chest:"Petto (cm)",len:"Lunghezza (cm)",
+      chart:"Tabella taglie",chartSoon:"Misure in arrivo: scrivici se hai dubbi sulla taglia.",chartNote:"Maglietta unisex classica, misurata distesa: larghezza sotto le ascelle e lunghezza dietro. Misure indicative, tolleranza 2-4 cm. Dubbi? Misura una tua maglia e confronta.",chest:"Larghezza (cm)",len:"Lunghezza (cm)",
       cartH:"Carrello",cartEmpty:"Il carrello è vuoto.",country:"Paese di spedizione",sub1:"Maglie",ship1:"Spedizione",total:"Totale",remove:"rimuovi",
       freeIT:function(n){return n>0?"Aggiungi "+n+" maglia"+(n>1?"e":"")+" per la spedizione gratuita (da €100 in Italia).":"Spedizione gratuita!"},
       freeEU:function(n){return n>0?"Aggiungi "+n+" maglia"+(n>1?"e":"")+" per la spedizione gratuita (da €200 in Europa).":"Spedizione gratuita!"},
@@ -132,7 +132,7 @@ select{font:inherit;border:2px solid var(--line);border-radius:14px;padding:9px 
       errors:{sold_out:"Spiacenti, le magliette sono finite.",not_enough_left:"Ne restano meno di quante ne hai nel carrello. Riduci la quantità.",too_many_holds:"Troppi tentativi aperti. Aspetta qualche minuto.",country_not_served:"Non spediamo in questo paese.",expired_or_sold_out:"Il tempo è scaduto o le magliette sono finite. Riprova.",order_check_failed:"L'indirizzo PayPal non coincide con il paese scelto. Scegli il paese giusto e riprova.",declined:"Pagamento rifiutato. Riprova con un altro metodo.",closed:"Gli ordini sono chiusi.",generic:"Qualcosa non va. Riprova."}},
     en:{title:"Chibi tee run · limited edition",sub:"Only 35 tees in total, across every design and size. When they are gone, this run closes. Each tee helps pay for the AI tools we use to build websites and projects for local businesses.",
       price:"+ shipping",edition:"Limited edition: 35 pieces in total",f1:"White tee, sizes S M L XL",f2:"Full-colour print on the front",f3:"Printed on demand, ready in about 24 hours",size:"Size",add:"Add to cart",pick:"Pick a size.",added:"Added to cart ✓",
-      chart:"Size chart",chartSoon:"Measurements coming soon: ask us if you are unsure about the size.",chest:"Chest (cm)",len:"Length (cm)",
+      chart:"Size chart",chartSoon:"Measurements coming soon: ask us if you are unsure about the size.",chartNote:"Classic unisex tee, measured laid flat: width under the arms and back length. Approximate, tolerance 2-4 cm. Unsure? Measure a tee you own and compare.",chest:"Width, flat (cm)",len:"Length (cm)",
       cartH:"Cart",cartEmpty:"Your cart is empty.",country:"Ship to",sub1:"Tees",ship1:"Shipping",total:"Total",remove:"remove",
       freeIT:function(n){return n>0?"Add "+n+" more tee"+(n>1?"s":"")+" for free shipping (from €100 in Italy).":"Free shipping!"},
       freeEU:function(n){return n>0?"Add "+n+" more tee"+(n>1?"s":"")+" for free shipping (from €200 in Europe).":"Free shipping!"},
@@ -179,7 +179,7 @@ select{font:inherit;border:2px solid var(--line);border-radius:14px;padding:9px 
       fs.appendChild(sz);info.appendChild(fs);
       var det=el("details","chart");det.appendChild(el("summary",null,T[lang].chart));
       if(SIZE_CHART){var tb=el("table"),h=el("tr");[T[lang].size,T[lang].chest,T[lang].len].forEach(function(x){h.appendChild(el("th",null,x))});tb.appendChild(h);
-        SIZE_CHART.forEach(function(r){var tr=el("tr");[r.size,r.chest,r.length].forEach(function(x){tr.appendChild(el("td",null,x))});tb.appendChild(tr)});det.appendChild(tb)}
+        SIZE_CHART.forEach(function(r){var tr=el("tr");[r.size,r.w,r.len].forEach(function(x){tr.appendChild(el("td",null,x))});tb.appendChild(tr)});det.appendChild(tb);det.appendChild(el("p",null,T[lang].chartNote))}
       else det.appendChild(el("p",null,T[lang].chartSoon));
       info.appendChild(det);
       var add=el("button","buy",T[lang].add);add.type="button";var note=el("p","note");note.setAttribute("role","status");
