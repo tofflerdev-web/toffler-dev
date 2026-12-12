@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>toffler.dev merch — chibi tee run</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#fffaf5">
+<style>
+:root{--bg:#fffaf5;--panel:#fff;--line:#f1e4dc;--text:#3d3440;--dim:#7a6e80;--peach:#f4a98f;--peach-soft:#fde3d8;--mint-soft:#dcf3ea;--lilac-soft:#ece6fb;--butter:#f6d28b;--blue:#2f6fd0;--shadow:0 10px 30px rgba(196,140,120,.14),0 2px 6px rgba(196,140,120,.08);color-scheme:light}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:ui-rounded,"SF Pro Rounded","Nunito","Quicksand","Segoe UI",system-ui,sans-serif;color:var(--text);line-height:1.55;min-height:100vh;background:radial-gradient(1200px 600px at 10% -10%,var(--peach-soft),transparent 60%),radial-gradient(900px 500px at 110% 10%,var(--lilac-soft),transparent 60%),radial-gradient(900px 600px at 50% 120%,var(--mint-soft),transparent 60%),var(--bg)}
+.wrap{max-width:920px;margin:0 auto;padding:0 16px}
+header.wrap{display:flex;align-items:center;gap:10px;padding-top:18px;padding-bottom:6px}
+.brand{font-weight:800;font-size:20px;color:var(--text);text-decoration:none}
+.brand span{color:var(--peach)}
+.badge{font-size:11px;font-weight:800;letter-spacing:.08em;background:var(--butter);color:#6b4a12;padding:4px 10px;border-radius:999px}
+button{font:inherit;color:inherit;cursor:pointer}
+.lang{margin-left:auto;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 14px;font-weight:700;font-size:13px}
+h1{font-size:clamp(28px,6vw,44px);line-height:1.15;margin:26px 0 8px;letter-spacing:-.02em}
+.sub{color:var(--dim);max-width:52ch}
+.product{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin:28px 0;align-items:start}
+@media(max-width:700px){.product{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:26px;box-shadow:var(--shadow)}
+.shot{overflow:hidden}
+.shot img{display:block;width:100%;height:auto}
+.thumbs{display:flex;gap:10px;margin-top:12px}
+.thumbs button{width:72px;height:72px;border-radius:18px;overflow:hidden;border:3px solid transparent;background:var(--panel);padding:0}
+.thumbs button[aria-pressed="true"]{border-color:var(--peach)}
+.thumbs img{width:100%;height:100%;object-fit:cover}
+.info{padding:24px}
+h2{font-size:24px;line-height:1.25}
+.price{font-size:34px;font-weight:800;margin-top:10px}
+.price small{font-size:14px;font-weight:600;color:var(--dim);margin-left:8px}
+.edition{display:inline-block;margin-top:12px;background:var(--lilac-soft);border-radius:999px;padding:5px 14px;font-weight:700;font-size:14px}
+ul{margin:16px 0 0 18px;color:var(--dim)}
+fieldset{border:0;margin-top:20px}
+legend{font-weight:800;margin-bottom:8px}
+.sizes{display:flex;gap:8px;flex-wrap:wrap}
+.sizes button{min-width:52px;height:46px;border-radius:16px;border:2px solid var(--line);background:var(--panel);font-weight:800}
+.sizes button[aria-pressed="true"]{border-color:var(--peach);background:var(--peach-soft)}
+.buy{display:block;width:100%;margin-top:20px;border:0;border-radius:999px;padding:15px;font-weight:800;font-size:17px;background:var(--peach);color:#43241a;box-shadow:var(--shadow)}
+.note{margin-top:12px;font-size:14px;color:var(--dim);min-height:1.6em}
+.next{padding:22px;text-align:center;border-style:dashed;margin-bottom:26px}
+.next b{display:block;font-size:19px}
+.next span{color:var(--dim)}
+footer.wrap{text-align:center;color:var(--dim);font-size:13px;padding-top:6px;padding-bottom:30px}
+footer a{color:var(--blue)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+
+.products{display:grid;gap:26px;margin:28px 0}
+.product{margin:0}
+.thumbs button{width:64px;height:64px}
+.sizes button{min-width:56px}
+.sizes button:disabled,.buy:disabled,.qty button:disabled{opacity:.45;cursor:not-allowed}
+.chart{margin-top:14px;font-size:14px;color:var(--dim)}
+.chart summary{cursor:pointer;font-weight:700;color:var(--text)}
+.chart table{border-collapse:collapse;margin-top:8px;width:100%}
+.chart td,.chart th{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left}
+.cart{padding:24px;margin:0 0 26px}
+.cart h2{margin-bottom:10px}
+.line{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.line .nm{flex:1;min-width:150px;font-weight:700}
+.qty{display:flex;align-items:center;gap:8px}
+.qty button{width:34px;height:34px;border-radius:12px;border:2px solid var(--line);background:var(--panel);font-weight:800}
+.rm{border:0;background:none;color:var(--dim);text-decoration:underline;font-size:13px}
+.row{display:flex;justify-content:space-between;padding:6px 0}
+.row.total{font-weight:800;font-size:20px;border-top:2px solid var(--line);margin-top:6px;padding-top:12px}
+select{font:inherit;border:2px solid var(--line);border-radius:14px;padding:9px 12px;background:var(--panel);color:var(--text);max-width:100%}
+.ship label{font-weight:800;display:block;margin:14px 0 6px}
+#paypal{margin-top:16px;min-height:50px}
+.banner{padding:14px 18px;border-radius:18px;margin:18px 0;font-weight:700}
+.banner.warn{background:var(--butter);color:#5d4310}.banner.ok{background:var(--mint-soft)}.banner.bad{background:var(--peach-soft)}
+.left{display:inline-block;margin-top:12px;margin-left:8px;background:var(--mint-soft);border-radius:999px;padding:5px 14px;font-weight:700;font-size:14px}
+.hide{display:none!important}
+
+</style>
+</head>
+<body>
+<header class="wrap">
+  <a class="brand" href="/">toffler<span>.dev</span></a>
+  <span class="badge" id="badge">35</span>
+  <button class="lang" id="lang" type="button">EN</button>
+</header>
+<main class="wrap">
+  <h1 data-t="title"></h1>
+  <p class="sub" data-t="sub"></p>
+  <div id="banner" class="banner hide" role="status"></div>
+  <div class="products" id="products"></div>
+
+  <section class="card cart" id="cart" aria-live="polite">
+    <h2 data-t="cartH"></h2>
+    <p class="note" id="cartEmpty" data-t="cartEmpty"></p>
+    <div id="lines"></div>
+    <div class="ship hide" id="shipBox">
+      <label for="country" data-t="country"></label>
+      <select id="country"></select>
+      <div class="row"><span data-t="sub1"></span><span id="vSub"></span></div>
+      <div class="row"><span data-t="ship1"></span><span id="vShip"></span></div>
+      <div class="row total"><span data-t="total"></span><span id="vTot"></span></div>
+      <p class="note" id="freeHint"></p>
+      <div id="paypal"></div>
+      <p class="note" id="payNote" role="status"></p>
+    </div>
+  </section>
+</main>
+<footer class="wrap"><span data-t="foot"></span> <a href="/privacy">privacy</a></footer>
+<script>
+(function(){
+  "use strict";
+  var PRICE=3000, CAP=35;
+  var SIZE_CHART=[{size:"S",w:"46",len:"71"},{size:"M",w:"51",len:"74"},{size:"L",w:"56",len:"76"},{size:"XL",w:"61",len:"79"}]; /* regular unisex tee, laid flat (Gildan 5000 spec, inches to cm); confirm against the printer's blank */
+  var EUROPE=["AT","BE","BG","HR","CY","CZ","DK","EE","FI","FR","DE","GR","HU","IE","LV","LT","LU","MT","NL","PL","PT","RO","SK","SI","ES","SE","IS","LI","NO","CH","GB","MC","SM"];
+  var PRODUCTS=[
+    {id:"ricebowl",name:"Rice Bowl Tee · #1",imgs:[["img/tee1.jpg","tee"],["img/tee1-mock.webp","mock"],["img/tee1-print.jpg","print"]],
+      alt:{it:"T-shirt bianca con una ragazza chibi dai capelli blu che mangia riso",en:"White tee with a blue-haired chibi girl eating rice"}},
+    {id:"maid",name:"Maid Tee · #2",imgs:[["img/tee2-mock.webp","mock"],["img/tee2-print.jpg","print"]],
+      alt:{it:"T-shirt bianca con una ragazza chibi dai capelli blu in uniforme da cameriera",en:"White tee with a blue-haired chibi girl in a maid headdress"}}
+  ];
+  var T={
+    it:{title:"Chibi tee run · edizione limitata",sub:"Solo 35 magliette in tutto, su tutti i design e le taglie. Finite quelle, questa serie chiude. Ogni maglietta aiuta a pagare gli strumenti AI con cui costruiamo siti e progetti per le attività locali.",
+      price:"+ spedizione",edition:"Edizione limitata: 35 pezzi in tutto",f1:"T-shirt bianca, taglie S M L XL",f2:"Stampa a colori sul davanti",f3:"Stampata su ordinazione, pronta in circa 24 ore",size:"Taglia",add:"Aggiungi al carrello",pick:"Scegli una taglia.",added:"Aggiunta al carrello ✓",
+      chart:"Tabella taglie",chartSoon:"Misure in arrivo: scrivici se hai dubbi sulla taglia.",chartNote:"Maglietta unisex classica, misurata distesa: larghezza sotto le ascelle e lunghezza dietro. Misure indicative, tolleranza 2-4 cm. Dubbi? Misura una tua maglia e confronta.",chest:"Larghezza (cm)",len:"Lunghezza (cm)",
+      cartH:"Carrello",cartEmpty:"Il carrello è vuoto.",country:"Paese di spedizione",sub1:"Maglie",ship1:"Spedizione",total:"Totale",remove:"rimuovi",
+      freeIT:function(n){return n>0?"Aggiungi "+n+" maglia"+(n>1?"e":"")+" per la spedizione gratuita (da €100 in Italia).":"Spedizione gratuita!"},
+      freeEU:function(n){return n>0?"Aggiungi "+n+" maglia"+(n>1?"e":"")+" per la spedizione gratuita (da €200 in Europa).":"Spedizione gratuita!"},
+      free:"gratis",foot:"I dati dell'ordine servono solo a spedire la maglietta. Pagamento con PayPal.",
+      closedPrev:"Gli ordini non sono ancora aperti: questa è un'anteprima.",soldOut:"SOLD OUT: tutte le 35 magliette sono state prese. Questa serie è chiusa. Grazie!",
+      left:function(n){return "Ancora "+n+" di 35"},
+      loading:"Carico PayPal…",paypalFail:"Non riesco a caricare PayPal. Riprova tra poco.",thanks:"Grazie! Pagamento ricevuto. PayPal ti manda la ricevuta; la maglietta parte appena stampata.",
+      pending:"Pagamento in conferma. Controlla PayPal: se non vedi addebiti, riprova.",
+      errors:{sold_out:"Spiacenti, le magliette sono finite.",not_enough_left:"Ne restano meno di quante ne hai nel carrello. Riduci la quantità.",too_many_holds:"Troppi tentativi aperti. Aspetta qualche minuto.",country_not_served:"Non spediamo in questo paese.",expired_or_sold_out:"Il tempo è scaduto o le magliette sono finite. Riprova.",order_check_failed:"L'indirizzo PayPal non coincide con il paese scelto. Scegli il paese giusto e riprova.",declined:"Pagamento rifiutato. Riprova con un altro metodo.",closed:"Gli ordini sono chiusi.",generic:"Qualcosa non va. Riprova."}},
+    en:{title:"Chibi tee run · limited edition",sub:"Only 35 tees in total, across every design and size. When they are gone, this run closes. Each tee helps pay for the AI tools we use to build websites and projects for local businesses.",
+      price:"+ shipping",edition:"Limited edition: 35 pieces in total",f1:"White tee, sizes S M L XL",f2:"Full-colour print on the front",f3:"Printed on demand, ready in about 24 hours",size:"Size",add:"Add to cart",pick:"Pick a size.",added:"Added to cart ✓",
+      chart:"Size chart",chartSoon:"Measurements coming soon: ask us if you are unsure about the size.",chartNote:"Classic unisex tee, measured laid flat: width under the arms and back length. Approximate, tolerance 2-4 cm. Unsure? Measure a tee you own and compare.",chest:"Width, flat (cm)",len:"Length (cm)",
+      cartH:"Cart",cartEmpty:"Your cart is empty.",country:"Ship to",sub1:"Tees",ship1:"Shipping",total:"Total",remove:"remove",
+      freeIT:function(n){return n>0?"Add "+n+" more tee"+(n>1?"s":"")+" for free shipping (from €100 in Italy).":"Free shipping!"},
+      freeEU:function(n){return n>0?"Add "+n+" more tee"+(n>1?"s":"")+" for free shipping (from €200 in Europe).":"Free shipping!"},
+      free:"free",foot:"Order details are only used to ship your tee. Paid with PayPal.",
+      closedPrev:"Orders are not open yet: this is a preview.",soldOut:"SOLD OUT: all 35 tees are gone. This run is closed. Thank you!",
+      left:function(n){return n+" of 35 left"},
+      loading:"Loading PayPal…",paypalFail:"Could not load PayPal. Please try again shortly.",thanks:"Thank you! Payment received. PayPal sends you the receipt; your tee ships as soon as it is printed.",
+      pending:"Payment is being confirmed. Check PayPal: if you see no charge, try again.",
+      errors:{sold_out:"Sorry, the tees are sold out.",not_enough_left:"Fewer tees are left than in your cart. Lower the quantity.",too_many_holds:"Too many open attempts. Wait a few minutes.",country_not_served:"We do not ship to this country.",expired_or_sold_out:"Time ran out or the tees are gone. Please try again.",order_check_failed:"Your PayPal address does not match the country you chose. Pick the right country and try again.",declined:"Payment declined. Try another method.",closed:"Orders are closed.",generic:"Something went wrong. Please try again."}}
+  };
+  var lang=(navigator.language||"it").slice(0,2)==="it"?"it":"en", cfg=null, cart=[], country="IT", sizeSel={}, sdk=null, busy=false;
+  function $(i){return document.getElementById(i)}
+  function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+  function eur(c){return "€"+(c/100).toFixed(c%100?2:0)}
+  function names(){try{return new Intl.DisplayNames([lang],{type:"region"})}catch(e){return {of:function(c){return c}}}}
+  function pname(id){return PRODUCTS.filter(function(p){return p.id===id})[0].name}
+  function qtyAll(){return cart.reduce(function(n,i){return n+i.qty},0)}
+  function ship(sub){return country==="IT"?(sub>=10000?0:1000):(sub>=20000?0:4900)}
+
+  function banner(kind,msg){var b=$("banner");if(!msg){b.className="banner hide";return}b.className="banner "+kind;b.textContent=msg}
+  function status(){
+    if(!cfg){return}
+    if(cfg.soldOut)banner("bad",T[lang].soldOut);
+    else if(!cfg.open)banner("warn",T[lang].closedPrev);
+    else banner("",null);
+    $("badge").textContent=cfg.open||cfg.soldOut?T[lang].left(cfg.remaining):"35";
+  }
+  function buildProducts(){
+    var host=$("products");host.textContent="";
+    PRODUCTS.forEach(function(p){
+      var sec=el("section","product");
+      var left=el("div"),shot=el("div","card shot"),img=el("img");img.id="img-"+p.id;img.src=p.imgs[0][0];img.width=1000;img.height=1250;img.alt=p.alt[lang];shot.appendChild(img);left.appendChild(shot);
+      var th=el("div","thumbs");
+      p.imgs.forEach(function(m,i){var b=el("button");b.type="button";b.setAttribute("aria-pressed",String(i===0));b.setAttribute("aria-label",m[1]);var t=el("img");t.src=m[0];t.alt="";b.appendChild(t);
+        b.onclick=function(){img.src=m[0];[].forEach.call(th.children,function(c){c.setAttribute("aria-pressed","false")});b.setAttribute("aria-pressed","true")};th.appendChild(b)});
+      left.appendChild(th);sec.appendChild(left);
+      var info=el("div","card info");info.appendChild(el("h2",null,p.name));
+      var pr=el("p","price","€30");pr.appendChild(el("small",null,T[lang].price));info.appendChild(pr);
+      info.appendChild(el("span","edition",T[lang].edition));
+      var ul=el("ul");["f1","f2","f3"].forEach(function(k){ul.appendChild(el("li",null,T[lang][k]))});info.appendChild(ul);
+      var fs=el("fieldset");fs.appendChild(el("legend",null,T[lang].size));var sz=el("div","sizes");
+      ["S","M","L","XL"].forEach(function(s){var b=el("button",null,s);b.type="button";b.setAttribute("aria-pressed",String(sizeSel[p.id]===s));
+        b.onclick=function(){sizeSel[p.id]=s;[].forEach.call(sz.children,function(c){c.setAttribute("aria-pressed",String(c===b))});note.textContent=""};sz.appendChild(b)});
+      fs.appendChild(sz);info.appendChild(fs);
+      var det=el("details","chart");det.appendChild(el("summary",null,T[lang].chart));
+      if(SIZE_CHART){var tb=el("table"),h=el("tr");[T[lang].size,T[lang].chest,T[lang].len].forEach(function(x){h.appendChild(el("th",null,x))});tb.appendChild(h);
+        SIZE_CHART.forEach(function(r){var tr=el("tr");[r.size,r.w,r.len].forEach(function(x){tr.appendChild(el("td",null,x))});tb.appendChild(tr)});det.appendChild(tb);det.appendChild(el("p",null,T[lang].chartNote))}
+      else det.appendChild(el("p",null,T[lang].chartSoon));
+      info.appendChild(det);
+      var add=el("button","buy",T[lang].add);add.type="button";var note=el("p","note");note.setAttribute("role","status");
+      add.disabled=!!(cfg&&!cfg.open);
+      add.onclick=function(){var s=sizeSel[p.id];if(!s){note.textContent=T[lang].pick;return}
+        var f=cart.filter(function(i){return i.design===p.id&&i.size===s})[0];if(f)f.qty=Math.min(10,f.qty+1);else cart.push({design:p.id,size:s,qty:1});
+        note.textContent=T[lang].added;renderCart()};
+      info.appendChild(add);info.appendChild(note);sec.appendChild(info);host.appendChild(sec);
+    });
+  }
+  function renderCart(){
+    var lines=$("lines");lines.textContent="";var n=qtyAll();
+    $("cartEmpty").classList.toggle("hide",n>0);$("shipBox").classList.toggle("hide",n===0);
+    cart.forEach(function(it){
+      var l=el("div","line");l.appendChild(el("span","nm",pname(it.design)+" · "+it.size));
+      var q=el("div","qty"),m=el("button",null,"−"),pl=el("button",null,"+");m.type=pl.type="button";m.setAttribute("aria-label","−");pl.setAttribute("aria-label","+");
+      m.onclick=function(){it.qty--;if(it.qty<1)cart=cart.filter(function(x){return x!==it});renderCart()};
+      pl.onclick=function(){if(qtyAll()<10){it.qty++;renderCart()}};pl.disabled=n>=10;
+      q.appendChild(m);q.appendChild(el("b",null,String(it.qty)));q.appendChild(pl);l.appendChild(q);
+      var rm=el("button","rm",T[lang].remove);rm.type="button";rm.onclick=function(){cart=cart.filter(function(x){return x!==it});renderCart()};l.appendChild(rm);lines.appendChild(l)});
+    var sub=n*PRICE,sh=ship(sub);
+    $("vSub").textContent=eur(sub);$("vShip").textContent=sh?eur(sh):T[lang].free;$("vTot").textContent=eur(sub+sh);
+    var need=Math.ceil(((country==="IT"?10000:20000)-sub)/PRICE);
+    $("freeHint").textContent=country==="IT"?T[lang].freeIT(need):T[lang].freeEU(need);
+    if(n>0)mountPayPal();
+  }
+  function buildCountries(){
+    var s=$("country");s.textContent="";var dn=names();
+    var it=el("option",null,dn.of("IT"));it.value="IT";s.appendChild(it);
+    EUROPE.map(function(c){return [c,dn.of(c)]}).sort(function(a,b){return a[1].localeCompare(b[1],lang)}).forEach(function(c){var o=el("option",null,c[1]);o.value=c[0];s.appendChild(o)});
+    s.value=country;
+  }
+  function loadSdk(){
+    if(sdk)return sdk;
+    sdk=new Promise(function(ok,no){var s=document.createElement("script");
+      s.src="https://www.paypal.com/sdk/js?client-id="+encodeURIComponent(cfg.clientId)+"&currency=EUR&intent=capture&components=buttons&disable-funding=card,credit,paylater,venmo";
+      s.onload=function(){ok(window.paypal)};s.onerror=function(){sdk=null;no(new Error("sdk"))};document.head.appendChild(s)});
+    return sdk;
+  }
+  var mounted=false;
+  function mountPayPal(){
+    if(mounted||!cfg||!cfg.open)return;mounted=true;$("payNote").textContent=T[lang].loading;
+    loadSdk().then(function(pp){
+      $("payNote").textContent="";
+      pp.Buttons({style:{shape:"pill",color:"gold",label:"pay"},
+        createOrder:function(){
+          return fetch("/api/merch-order",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({items:cart,country:country})})
+            .then(function(r){return r.json().then(function(j){if(!r.ok)throw {code:j.error};return j.id})});
+        },
+        onApprove:function(d){
+          return fetch("/api/merch-capture",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:d.orderID})})
+            .then(function(r){return r.json().then(function(j){
+              if(r.ok&&j.ok){cart=[];renderCart();banner("ok",T[lang].thanks);refresh();window.scrollTo({top:0,behavior:"smooth"})}
+              else if(r.status===202){banner("warn",T[lang].pending)}
+              else throw {code:j.error}})});
+        },
+        onError:function(e){fail(e&&e.code)},
+        onCancel:function(){}
+      }).render("#paypal");
+    }).catch(function(){mounted=false;$("payNote").textContent=T[lang].paypalFail});
+  }
+  function fail(code){var m=T[lang].errors[code]||T[lang].errors.generic;$("payNote").textContent=m;banner("bad",m);refresh()}
+  function refresh(){return fetch("/api/merch-config",{cache:"no-store"}).then(function(r){return r.json()}).then(function(c){cfg=c;status();buildProducts();renderCart()}).catch(function(){})}
+  function render(){
+    document.documentElement.lang=lang;
+    document.querySelectorAll("[data-t]").forEach(function(e){e.textContent=T[lang][e.dataset.t]});
+    $("lang").textContent=lang==="it"?"EN":"IT";
+    buildProducts();buildCountries();status();renderCart();
+  }
+  $("lang").onclick=function(){lang=lang==="it"?"en":"it";render()};
+  $("country").onchange=function(){country=this.value;renderCart()};
+  render();refresh();
+})();
+</script>
+</body>
+</html>

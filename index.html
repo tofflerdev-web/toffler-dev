@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -156,6 +156,9 @@
     outline:none;
   }
   .contact a:focus-visible{border-color:var(--ember)}
+  .contact a.shop{color:var(--node);border-color:var(--ember)}
+  .contact a.shop span{color:var(--ember)}
+  .contact a.shop:hover,.contact a.shop:focus-visible{border-color:var(--ember);background:var(--wash)}
   .contact a.src{border:none;padding:0 0 0 .35em;margin-top:-8px;font-size:10px;letter-spacing:.35em}
   .contact a.src:hover,.contact a.src:focus-visible{background:none;color:var(--node)}
 
@@ -300,6 +303,7 @@
   dialog#menu[open] nav a:nth-child(6){animation-delay:.54s}
   dialog#menu[open] nav a:nth-child(7){animation-delay:.62s}
   dialog#menu[open] nav a:nth-child(8){animation-delay:.70s}
+  dialog#menu[open] nav a:nth-child(9){animation-delay:.78s}
   .pfoot{
     display:flex;justify-content:space-between;gap:12px;
     font-size:9px;letter-spacing:.25em;text-transform:uppercase;color:var(--dim);
@@ -330,8 +334,8 @@
   }
 </style>
 <script>
-/* theme: applied before first paint so a saved light choice never flashes dark. Default = dark. */
-try{if(localStorage.getItem("toffler-theme")==="light"){document.documentElement.setAttribute("data-theme","light");document.getElementById("tc").content="#eceff3"}}catch(e){}
+/* theme: applied before first paint. Default = LIGHT (12-12); only a saved "dark" choice gives the dark look. */
+(function(d){d.setAttribute("data-theme","light");document.getElementById("tc").content="#eceff3";try{if(localStorage.getItem("toffler-theme")==="dark"){d.removeAttribute("data-theme");document.getElementById("tc").content="#04050a"}}catch(e){}})(document.documentElement);
 </script>
 <script>
 /* QR scans: Cloudflare Web Analytics drops query strings, so file ?utm_source=card
@@ -348,6 +352,7 @@ try{if(location.pathname==="/"&&new URLSearchParams(location.search).get("utm_so
   <h1 class="line" id="line" aria-label="cyber. intelligence. ai integration. decision dominance."><span class="caret"></span></h1>
   <nav class="contact" id="contact">
     <button type="button" class="menu" id="menubtn" aria-haspopup="dialog" aria-controls="menu"><span class="bars" aria-hidden="true">&#9776;</span>menu</button>
+    <a class="shop" href="/merch/"><span aria-hidden="true">&#9830;</span>&nbsp; tee shop / negozio</a>
     <a href="/tools/sanitize/" target="_blank" rel="noopener">paste sanitizer</a>
     <a href="/tools/unit-doctor/" target="_blank" rel="noopener">unit doctor</a>
     <a class="src" href="https://github.com/tofflerdev-web" target="_blank" rel="noopener">source · github</a>
@@ -621,8 +626,9 @@ btn.addEventListener("click", ()=>{
       <a href="/skin-demo/"><span class="n">04</span><span>ai skin scan</span><span class="go" aria-hidden="true">&rarr;</span><small>live preview &middot; real ai skin analysis</small></a>
       <a href="/studi"><span class="n">05</span><span>for professionals</span><span class="go" aria-hidden="true">&rarr;</span><small>ai for your practice &middot; it / en</small></a>
       <a href="/portfolio/"><span class="n">06</span><span>web solutions</span><span class="go" aria-hidden="true">&rarr;</span><small>website templates &middot; shops &amp; stays</small></a>
-      <a href="https://music.toffler.dev/" target="_blank" rel="noopener"><span class="n">07</span><span>music</span><span class="go" aria-hidden="true">&rarr;</span><small>ai-made &middot; free to hear</small></a>
-      <a href="/privacy-en.html"><span class="n">08</span><span>privacy note</span><span class="go" aria-hidden="true">&rarr;</span><small>how we handle data</small></a>
+      <a href="/merch/"><span class="n">07</span><span>tee shop / negozio</span><span class="go" aria-hidden="true">&rarr;</span><small>limited chibi tees &middot; only 35 &middot; solo 35</small></a>
+      <a href="https://music.toffler.dev/" target="_blank" rel="noopener"><span class="n">08</span><span>music</span><span class="go" aria-hidden="true">&rarr;</span><small>ai-made &middot; free to hear</small></a>
+      <a href="/privacy-en.html"><span class="n">09</span><span>privacy note</span><span class="go" aria-hidden="true">&rarr;</span><small>how we handle data</small></a>
     </nav>
     <div class="pfoot"><span>ESC to close</span><a href="/privacy.html" lang="it" hreflang="it">informativa privacy &middot; IT</a></div>
   </div>
