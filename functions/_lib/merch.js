@@ -11,7 +11,7 @@
 export const CAP = 35;
 export const PRICE_CENTS = 3000;
 export const SIZES = ["S", "M", "L", "XL"];
-export const DESIGNS = { ricebowl: "Rice Bowl Tee #1", maid: "Maid Tee #2", cheer: "Cheer Tee #3", noodle: "Noodle Cup Tee #4" };
+export const DESIGNS = { ricebowl: "Rice Bowl Tee #1", maid: "Maid Tee #2", cheer: "Cheer Tee #3", noodle: "Noodle Cup Tee #4", logo: "Toffler Logo Tee #5" };
 export const MAX_QTY_PER_ORDER = 10;
 export const RESERVE_MINUTES = 20;
 export const MAX_ACTIVE_PER_IP = 3;

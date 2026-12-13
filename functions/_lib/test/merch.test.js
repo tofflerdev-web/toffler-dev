@@ -25,7 +25,7 @@ const req = (path, body, headers = {}) => new Request("https://toffler.dev" + pa
 
 // ---- price + shipping ---------------------------------------------------------------------------
 test("price and shipping rules", () => {
-  for (const d of ["ricebowl", "maid", "cheer", "noodle"]) assert.equal(val(cart(1, "IT", d)).ok, true);
+  for (const d of ["ricebowl", "maid", "cheer", "noodle", "logo"]) assert.equal(val(cart(1, "IT", d)).ok, true);
   assert.deepEqual([val(cart(1)).subtotal, val(cart(1)).shipping, val(cart(1)).total], [3000, 1000, 4000]);
   assert.equal(val(cart(3)).shipping, 1000);            // 90 < 100
   assert.equal(val(cart(4)).shipping, 0);               // 120 >= 100 Italy free
