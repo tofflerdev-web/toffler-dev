@@ -17,7 +17,8 @@ export async function onRequestPost({ request, env }) {
   try {
     const token = await accessToken(env);
     const r = await pp(env, "/v2/checkout/orders", { method: "POST", token, body: orderBody(ref, cart), headers: { "PayPal-Request-Id": ref } });
-    if (r.status !== 201 || !r.data?.id) throw ppError("paypal_create_" + r.status, r.data?.details?.[0]?.issue || r.data?.name);
+    // PayPal answers 201 normally but 200 when the order carries a payment_source (PAYER_ACTION_REQUIRED): both are a created order
+    if ((r.status !== 201 && r.status !== 200) || !r.data?.id) throw ppError("paypal_create_" + r.status, r.data?.details?.[0]?.issue || r.data?.name);
     await env.MERCH_DB.prepare("UPDATE orders SET paypal_order_id=? WHERE ref=?").bind(r.data.id, ref).run();
     return json({ id: r.data.id, total: cart.total, shipping: cart.shipping });
   } catch (e) {
