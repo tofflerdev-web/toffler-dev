@@ -190,7 +190,7 @@ select{font:inherit;border:2px solid var(--line);border-radius:14px;padding:9px 
       left:function(n){return "Ancora "+n+" di 35"},
       loading:"Carico PayPal…",paypalFail:"Non riesco a caricare PayPal. Riprova tra poco.",thanks:"Grazie! Pagamento ricevuto. PayPal ti manda la ricevuta; la maglietta parte appena stampata.",
       pending:"Pagamento in conferma. Controlla PayPal: se non vedi addebiti, riprova.",
-      errors:{sold_out:"Spiacenti, le magliette sono finite.",not_enough_left:"Ne restano meno di quante ne hai nel carrello. Riduci la quantità.",too_many_holds:"Troppi tentativi aperti. Aspetta qualche minuto.",country_not_served:"Non spediamo in questo paese.",expired_or_sold_out:"Il tempo è scaduto o le magliette sono finite. Riprova.",order_check_failed:"L'indirizzo PayPal non coincide con il paese scelto. Scegli il paese giusto e riprova.",declined:"Pagamento rifiutato. Riprova con un altro metodo.",closed:"Gli ordini sono chiusi.",generic:"Qualcosa non va. Riprova."}},
+      errors:{sold_out:"Spiacenti, le magliette sono finite.",not_enough_left:"Ne restano meno di quante ne hai nel carrello. Riduci la quantità.",too_many_holds:"Troppi tentativi aperti. Aspetta qualche minuto.",country_not_served:"Non spediamo in questo paese.",expired_or_sold_out:"Il tempo è scaduto o le magliette sono finite. Riprova.",order_check_failed:"L'indirizzo PayPal non coincide con il paese scelto. Scegli il paese giusto e riprova.",declined:"Pagamento rifiutato. Riprova con un altro metodo.",closed:"Gli ordini sono chiusi.",paypal_unavailable:"PayPal non risponde in questo momento. Riprova tra poco.",generic:"Qualcosa non va. Riprova."}},
     en:{title:"Chibi tee run · limited edition",sub:"Only 35 tees in total, across every design and size. When they are gone, this run closes. Each tee helps pay for the AI tools we use to build websites and projects for local businesses.",
       vPlay:"▶ Play",vPause:"❚❚ Pause",vOn:"♪ Music ON",vOff:"♪ Music OFF",vFull:"⛶ Full screen",vAria:"Promo video",navVideo:"Video",navTee:"Tee",navCart:"Cart",price:"+ worldwide shipping",shipTbl:"Shipping table",edition:"Limited edition: 35 pieces in total",f1:"White tee, sizes S M L XL",f2:"Full-colour print on the front",f3:"Printed on demand, ready in about 24 hours",f4:"100% cotton, dense medium/high-quality fabric (unbranded blank)",size:"Size",add:"Add to cart",pick:"Pick a size.",added:"Added to cart ✓",
       chart:"Size chart",chartSoon:"Measurements coming soon: ask us if you are unsure about the size.",chartNote:"Classic unisex tee, measured laid flat: width under the arms and back length. Approximate, tolerance 2-4 cm. Unsure? Measure a tee you own and compare.",chest:"Width, flat (cm)",len:"Length (cm)",
@@ -203,7 +203,7 @@ select{font:inherit;border:2px solid var(--line);border-radius:14px;padding:9px 
       left:function(n){return n+" of 35 left"},
       loading:"Loading PayPal…",paypalFail:"Could not load PayPal. Please try again shortly.",thanks:"Thank you! Payment received. PayPal sends you the receipt; your tee ships as soon as it is printed.",
       pending:"Payment is being confirmed. Check PayPal: if you see no charge, try again.",
-      errors:{sold_out:"Sorry, the tees are sold out.",not_enough_left:"Fewer tees are left than in your cart. Lower the quantity.",too_many_holds:"Too many open attempts. Wait a few minutes.",country_not_served:"We do not ship to this country.",expired_or_sold_out:"Time ran out or the tees are gone. Please try again.",order_check_failed:"Your PayPal address does not match the country you chose. Pick the right country and try again.",declined:"Payment declined. Try another method.",closed:"Orders are closed.",generic:"Something went wrong. Please try again."}}
+      errors:{sold_out:"Sorry, the tees are sold out.",not_enough_left:"Fewer tees are left than in your cart. Lower the quantity.",too_many_holds:"Too many open attempts. Wait a few minutes.",country_not_served:"We do not ship to this country.",expired_or_sold_out:"Time ran out or the tees are gone. Please try again.",order_check_failed:"Your PayPal address does not match the country you chose. Pick the right country and try again.",declined:"Payment declined. Try another method.",closed:"Orders are closed.",paypal_unavailable:"PayPal is not responding right now. Please try again shortly.",generic:"Something went wrong. Please try again."}}
   };
   var lang=(navigator.language||"it").slice(0,2)==="it"?"it":"en", cfg=null, cart=[], country="IT", sizeSel={}, sdk=null, busy=false;
   function $(i){return document.getElementById(i)}
@@ -293,21 +293,21 @@ select{font:inherit;border:2px solid var(--line);border-radius:14px;padding:9px 
       pp.Buttons({style:{shape:"pill",color:"gold",label:"pay"},
         createOrder:function(){
           return fetch("/api/merch-order",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({items:cart,country:country})})
-            .then(function(r){return r.json().then(function(j){if(!r.ok)throw {code:j.error};return j.id})});
+            .then(function(r){return r.json().then(function(j){if(!r.ok)throw {code:j.error,detail:j.reason};return j.id})});
         },
         onApprove:function(d){
           return fetch("/api/merch-capture",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:d.orderID})})
             .then(function(r){return r.json().then(function(j){
               if(r.ok&&j.ok){cart=[];renderCart();banner("ok",T[lang].thanks);refresh();window.scrollTo({top:0,behavior:"smooth"})}
               else if(r.status===202){banner("warn",T[lang].pending)}
-              else throw {code:j.error}})});
+              else throw {code:j.error,detail:j.reason}})});
         },
-        onError:function(e){fail(e&&e.code)},
+        onError:function(e){fail(e&&e.code,e&&e.detail)},
         onCancel:function(){}
       }).render("#pp-buttons");
     }).catch(function(e){mounted=false;if(window.console)console.error("PayPal SDK:",e);$("payNote").textContent=T[lang].paypalFail});
   }
-  function fail(code){var m=T[lang].errors[code]||T[lang].errors.generic;$("payNote").textContent=m;banner("bad",m);refresh()}
+  function fail(code,detail){var m=(T[lang].errors[code]||T[lang].errors.generic)+(detail?" ["+detail+"]":"");$("payNote").textContent=m;banner("bad",m);refresh()}
   function refresh(){return fetch("/api/merch-config",{cache:"no-store"}).then(function(r){return r.json()}).then(function(c){cfg=c;buildCountries();status();buildProducts();renderCart()}).catch(function(){})}
   function render(){
     document.documentElement.lang=lang;

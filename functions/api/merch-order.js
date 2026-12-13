@@ -1,5 +1,5 @@
 // POST /api/merch-order - validate the cart, hold the pieces (atomic), create the PayPal order. Returns { id }.
-import { validateCart, reserve, setStatus, ipHash, sameOrigin, configured, accessToken, pp, orderBody, json } from "../_lib/merch.js";
+import { ppError, ppReason, validateCart, reserve, setStatus, ipHash, sameOrigin, configured, accessToken, pp, orderBody, json } from "../_lib/merch.js";
 
 export async function onRequestPost({ request, env }) {
   if (!configured(env)) return json({ error: "closed" }, 503);
@@ -17,11 +17,13 @@ export async function onRequestPost({ request, env }) {
   try {
     const token = await accessToken(env);
     const r = await pp(env, "/v2/checkout/orders", { method: "POST", token, body: orderBody(ref, cart), headers: { "PayPal-Request-Id": ref } });
-    if (r.status !== 201 || !r.data?.id) throw new Error("paypal_create_" + r.status);
+    if (r.status !== 201 || !r.data?.id) throw ppError("paypal_create_" + r.status, r.data?.details?.[0]?.issue || r.data?.name);
     await env.MERCH_DB.prepare("UPDATE orders SET paypal_order_id=? WHERE ref=?").bind(r.data.id, ref).run();
     return json({ id: r.data.id, total: cart.total, shipping: cart.shipping });
-  } catch {
+  } catch (e) {
     await setStatus(env.MERCH_DB, ref, "released"); // PayPal failed: give the pieces back at once
-    return json({ error: "paypal_unavailable" }, 502);
+    const reason = ppReason(e);
+    console.error("merch-order paypal failure: " + reason);   // visible in the Pages function logs; never contains a secret
+    return json({ error: "paypal_unavailable", reason }, 502);
   }
 }
