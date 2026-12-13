@@ -75,8 +75,15 @@ select{font:inherit;border:2px solid var(--line);border-radius:14px;padding:9px 
 .left{display:inline-block;margin-top:12px;margin-left:8px;background:var(--mint-soft);border-radius:999px;padding:5px 14px;font-weight:700;font-size:14px}
 
 /* ---- promo video box: cozy, colourful animated frame ---- */
+.qnav{position:sticky;top:0;z-index:20;display:flex;gap:8px;overflow-x:auto;padding:10px 2px;margin:14px 0 0;background:rgba(255,250,245,.88);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);scrollbar-width:none}
+.qnav::-webkit-scrollbar{display:none}
+.qnav a{flex:0 0 auto;font-size:14px;font-weight:700;color:var(--text);text-decoration:none;padding:7px 14px;border-radius:999px;background:#fff;border:1px solid var(--line);white-space:nowrap}
+.qnav a:hover{background:var(--peach-soft)}
+.qnav a.on{background:var(--peach);border-color:var(--peach);color:#3d3440}
+.qnav a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.vbox,.product,#cart{scroll-margin-top:72px}
 @property --vang{syntax:"<angle>";initial-value:0deg;inherits:false}
-.vbox{position:relative;margin:26px 0 8px;padding:10px;border-radius:30px;
+.vbox{position:relative;margin:30px 0 34px;padding:10px;border-radius:30px;
   background:conic-gradient(from var(--vang),#ff6b6b,#ff9f43,#ffd23f,#3ddc97,#2ec4b6,#4d96ff,#9b6bff,#ff6fb5,#ff6b6b);
   animation:vspin 7s linear infinite;box-shadow:0 14px 40px rgba(155,107,255,.28),0 4px 14px rgba(255,111,181,.22)}
 @keyframes vspin{to{--vang:360deg}}
@@ -107,19 +114,32 @@ select{font:inherit;border:2px solid var(--line);border-radius:14px;padding:9px 
 <main class="wrap">
   <h1 data-t="title"></h1>
   <p class="sub" data-t="sub"></p>
-  <section class="vbox" id="vbox" aria-label="Promo video">
+  <nav class="qnav" id="qnav" aria-label="Shop navigation"></nav>
+  <section class="vbox" id="v-1" data-v aria-label="Promo video">
     <span class="vspark s1" aria-hidden="true">&#10024;</span><span class="vspark s2" aria-hidden="true">&#9733;</span><span class="vspark s3" aria-hidden="true">&#9825;</span><span class="vspark s4" aria-hidden="true">&#10024;</span>
-    <div class="vin" id="vin">
-      <video id="vid" src="video/toffler_promo.mp4" poster="video/toffler_promo_poster.jpg" muted loop playsinline preload="metadata" disablepictureinpicture></video>
+    <div class="vin">
+      <video src="video/toffler_promo.mp4" poster="video/toffler_promo_poster.jpg" muted loop playsinline preload="metadata" disablepictureinpicture></video>
       <div class="vbar">
-        <button type="button" id="vPlay"></button>
-        <button type="button" id="vSnd"></button>
-        <button type="button" id="vFs"></button>
+        <button type="button" class="b-play"></button>
+        <button type="button" class="b-snd"></button>
+        <button type="button" class="b-fs"></button>
       </div>
     </div>
   </section>
   <div id="banner" class="banner hide" role="status"></div>
   <div class="products" id="products"></div>
+  <section class="vbox" id="v-2" data-v aria-label="Promo video 2">
+    <span class="vspark s1" aria-hidden="true">&#10024;</span><span class="vspark s2" aria-hidden="true">&#9733;</span><span class="vspark s3" aria-hidden="true">&#9825;</span><span class="vspark s4" aria-hidden="true">&#10024;</span>
+    <div class="vin">
+      <video src="video/toffler_promo2.mp4" poster="video/toffler_promo2_poster.jpg" muted loop playsinline preload="metadata" disablepictureinpicture></video>
+      <div class="vbar">
+        <button type="button" class="b-play"></button>
+        <button type="button" class="b-snd"></button>
+        <button type="button" class="b-fs"></button>
+      </div>
+    </div>
+  </section>
+  <div class="products" id="products2"></div>
 
   <section class="card cart" id="cart" aria-live="polite">
     <h2 data-t="cartH"></h2>
@@ -159,7 +179,7 @@ select{font:inherit;border:2px solid var(--line);border-radius:14px;padding:9px 
   ];
   var T={
     it:{title:"Chibi tee run · edizione limitata",sub:"Solo 35 magliette in tutto, su tutti i design e le taglie. Finite quelle, questa serie chiude. Ogni maglietta aiuta a pagare gli strumenti AI con cui costruiamo siti e progetti per le attività locali.",
-      vPlay:"▶ Play",vPause:"❚❚ Pausa",vOn:"♪ Musica ON",vOff:"♪ Musica OFF",vFull:"⛶ Schermo intero",vAria:"Video promozionale",price:"+ spedizione in tutto il mondo",shipTbl:"Tabella spedizioni",edition:"Edizione limitata: 35 pezzi in tutto",f1:"T-shirt bianca, taglie S M L XL",f2:"Stampa a colori sul davanti",f3:"Stampata su ordinazione, pronta in circa 24 ore",f4:"100% cotone, tessuto denso di qualità medio-alta (base senza marchio)",size:"Taglia",add:"Aggiungi al carrello",pick:"Scegli una taglia.",added:"Aggiunta al carrello ✓",
+      vPlay:"▶ Play",vPause:"❚❚ Pausa",vOn:"♪ Musica ON",vOff:"♪ Musica OFF",vFull:"⛶ Schermo intero",vAria:"Video promozionale",navVideo:"Video",navTee:"Maglia",navCart:"Carrello",price:"+ spedizione in tutto il mondo",shipTbl:"Tabella spedizioni",edition:"Edizione limitata: 35 pezzi in tutto",f1:"T-shirt bianca, taglie S M L XL",f2:"Stampa a colori sul davanti",f3:"Stampata su ordinazione, pronta in circa 24 ore",f4:"100% cotone, tessuto denso di qualità medio-alta (base senza marchio)",size:"Taglia",add:"Aggiungi al carrello",pick:"Scegli una taglia.",added:"Aggiunta al carrello ✓",
       chart:"Tabella taglie",chartSoon:"Misure in arrivo: scrivici se hai dubbi sulla taglia.",chartNote:"Maglietta unisex classica, misurata distesa: larghezza sotto le ascelle e lunghezza dietro. Misure indicative, tolleranza 2-4 cm. Dubbi? Misura una tua maglia e confronta.",chest:"Larghezza (cm)",len:"Lunghezza (cm)",
       cartH:"Carrello",cartEmpty:"Il carrello è vuoto.",country:"Paese di spedizione",sub1:"Maglie",ship1:"Spedizione",total:"Totale",remove:"rimuovi",
       freeIT:function(n){return n>0?"Aggiungi "+n+" maglia"+(n>1?"e":"")+" per la spedizione gratuita (da €100 in Italia).":"Spedizione gratuita!"},
@@ -172,7 +192,7 @@ select{font:inherit;border:2px solid var(--line);border-radius:14px;padding:9px 
       pending:"Pagamento in conferma. Controlla PayPal: se non vedi addebiti, riprova.",
       errors:{sold_out:"Spiacenti, le magliette sono finite.",not_enough_left:"Ne restano meno di quante ne hai nel carrello. Riduci la quantità.",too_many_holds:"Troppi tentativi aperti. Aspetta qualche minuto.",country_not_served:"Non spediamo in questo paese.",expired_or_sold_out:"Il tempo è scaduto o le magliette sono finite. Riprova.",order_check_failed:"L'indirizzo PayPal non coincide con il paese scelto. Scegli il paese giusto e riprova.",declined:"Pagamento rifiutato. Riprova con un altro metodo.",closed:"Gli ordini sono chiusi.",generic:"Qualcosa non va. Riprova."}},
     en:{title:"Chibi tee run · limited edition",sub:"Only 35 tees in total, across every design and size. When they are gone, this run closes. Each tee helps pay for the AI tools we use to build websites and projects for local businesses.",
-      vPlay:"▶ Play",vPause:"❚❚ Pause",vOn:"♪ Music ON",vOff:"♪ Music OFF",vFull:"⛶ Full screen",vAria:"Promo video",price:"+ worldwide shipping",shipTbl:"Shipping table",edition:"Limited edition: 35 pieces in total",f1:"White tee, sizes S M L XL",f2:"Full-colour print on the front",f3:"Printed on demand, ready in about 24 hours",f4:"100% cotton, dense medium/high-quality fabric (unbranded blank)",size:"Size",add:"Add to cart",pick:"Pick a size.",added:"Added to cart ✓",
+      vPlay:"▶ Play",vPause:"❚❚ Pause",vOn:"♪ Music ON",vOff:"♪ Music OFF",vFull:"⛶ Full screen",vAria:"Promo video",navVideo:"Video",navTee:"Tee",navCart:"Cart",price:"+ worldwide shipping",shipTbl:"Shipping table",edition:"Limited edition: 35 pieces in total",f1:"White tee, sizes S M L XL",f2:"Full-colour print on the front",f3:"Printed on demand, ready in about 24 hours",f4:"100% cotton, dense medium/high-quality fabric (unbranded blank)",size:"Size",add:"Add to cart",pick:"Pick a size.",added:"Added to cart ✓",
       chart:"Size chart",chartSoon:"Measurements coming soon: ask us if you are unsure about the size.",chartNote:"Classic unisex tee, measured laid flat: width under the arms and back length. Approximate, tolerance 2-4 cm. Unsure? Measure a tee you own and compare.",chest:"Width, flat (cm)",len:"Length (cm)",
       cartH:"Cart",cartEmpty:"Your cart is empty.",country:"Ship to",sub1:"Tees",ship1:"Shipping",total:"Total",remove:"remove",
       freeIT:function(n){return n>0?"Add "+n+" more tee"+(n>1?"s":"")+" for free shipping (from €100 in Italy).":"Free shipping!"},
@@ -205,9 +225,10 @@ select{font:inherit;border:2px solid var(--line);border-radius:14px;padding:9px 
     $("badge").textContent=cfg.open||cfg.soldOut?T[lang].left(cfg.remaining):"35";
   }
   function buildProducts(){
-    var host=$("products");host.textContent="";
-    PRODUCTS.forEach(function(p){
-      var sec=el("section","product");
+    var hosts=[$("products"),$("products2")];hosts.forEach(function(x){x.textContent=""});
+    PRODUCTS.forEach(function(p,pi){
+      var host=pi<2?hosts[0]:hosts[1];
+      var sec=el("section","product");sec.id="p-"+p.id;
       var left=el("div"),shot=el("div","card shot"),img=el("img");img.id="img-"+p.id;img.src=p.imgs[0][0];img.width=1000;img.height=1250;img.alt=p.alt[lang];shot.appendChild(img);left.appendChild(shot);
       var th=el("div","thumbs");
       p.imgs.forEach(function(m,i){var b=el("button");b.type="button";b.setAttribute("aria-pressed",String(i===0));b.setAttribute("aria-label",m[1]);var t=el("img");t.src=m[0];t.alt="";b.appendChild(t);
@@ -295,34 +316,63 @@ select{font:inherit;border:2px solid var(--line);border-radius:14px;padding:9px 
     buildProducts();buildCountries();status();renderCart();
   }
 
-  /* ---- promo video box ---- */
-  var vid=$("vid"),vin=$("vin"),vbox=$("vbox");
-  function vidUI(){
-    $("vPlay").textContent=vid.paused?T[lang].vPlay:T[lang].vPause;
-    $("vSnd").textContent=vid.muted?T[lang].vOff:T[lang].vOn;
-    $("vFs").textContent=T[lang].vFull;
-    $("vPlay").setAttribute("aria-pressed",String(!vid.paused));
-    $("vSnd").setAttribute("aria-pressed",String(!vid.muted));
-    vbox.setAttribute("aria-label",T[lang].vAria);
+  /* ---- promo video boxes (any number) + quick navigation ---- */
+  var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var boxes=[].map.call(document.querySelectorAll("[data-v]"),function(box){
+    var vid=box.querySelector("video"),vin=box.querySelector(".vin"),st={box:box,vid:vid,userPaused:false};
+    function q(c){return box.querySelector(c)}
+    st.ui=function(){
+      q(".b-play").textContent=vid.paused?T[lang].vPlay:T[lang].vPause;
+      q(".b-snd").textContent=vid.muted?T[lang].vOff:T[lang].vOn;
+      q(".b-fs").textContent=T[lang].vFull;
+      q(".b-play").setAttribute("aria-pressed",String(!vid.paused));
+      q(".b-snd").setAttribute("aria-pressed",String(!vid.muted));
+      box.setAttribute("aria-label",T[lang].vAria+" "+box.id.replace("v-",""));
+    };
+    function vplay(){var p=vid.play();if(p&&p.catch)p.catch(function(){})}
+    q(".b-play").onclick=function(){if(vid.paused){st.userPaused=false;vplay()}else{st.userPaused=true;vid.pause()}};
+    q(".b-snd").onclick=function(){
+      vid.muted=!vid.muted;
+      if(!vid.muted){boxes.forEach(function(o){if(o!==st){o.vid.muted=true;o.ui()}});if(vid.paused){st.userPaused=false;vplay()}}
+      st.ui()};
+    q(".b-fs").onclick=function(){
+      var r=vin.requestFullscreen||vin.webkitRequestFullscreen;
+      if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}
+      else if(r){r.call(vin)}else if(vid.webkitEnterFullscreen){vid.webkitEnterFullscreen()}};
+    ["play","pause","volumechange"].forEach(function(e){vid.addEventListener(e,st.ui)});
+    vin.addEventListener("touchstart",function(){vin.classList.add("touch")},{passive:true});
+    if("IntersectionObserver" in window){
+      new IntersectionObserver(function(es){es.forEach(function(e){
+        if(e.isIntersecting){if(!st.userPaused&&!reduce)vplay()}else vid.pause()})},{threshold:.25}).observe(vin);
+    }else if(!reduce){vplay()}
+    return st;
+  });
+  function vidUI(){boxes.forEach(function(b){b.ui()})}
+  var NAV=[["v-1","vid"],["p-ricebowl","#1"],["p-maid","#2"],["v-2","vid"],["p-cheer","#3"],["p-noodle","#4"],["p-logo","#5"],["cart","cart"]];
+  function buildNav(){
+    var nav=$("qnav");nav.textContent="";
+    NAV.forEach(function(n){
+      var a=el("a",null,n[1]==="vid"?T[lang].navVideo+(n[0]==="v-1"?" 1":" 2"):n[1]==="cart"?T[lang].navCart:T[lang].navTee+" "+n[1]);
+      a.href="#"+n[0];a.dataset.t=n[0];
+      a.onclick=function(e){var t=document.getElementById(n[0]);if(t){e.preventDefault();t.scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"})}};
+      nav.appendChild(a)});
+    navSpy();
   }
-  var userPaused=false, reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
-  function vplay(){var p=vid.play();if(p&&p.catch)p.catch(function(){})}
-  $("vPlay").onclick=function(){if(vid.paused){userPaused=false;vplay()}else{userPaused=true;vid.pause()}};
-  $("vSnd").onclick=function(){vid.muted=!vid.muted;if(!vid.muted&&vid.paused){userPaused=false;vplay()}vidUI()};
-  $("vFs").onclick=function(){
-    var r=vin.requestFullscreen||vin.webkitRequestFullscreen;
-    if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}
-    else if(r){r.call(vin)}else if(vid.webkitEnterFullscreen){vid.webkitEnterFullscreen()}
-  };
-  ["play","pause","volumechange"].forEach(function(e){vid.addEventListener(e,vidUI)});
-  vin.addEventListener("touchstart",function(){vin.classList.add("touch")},{passive:true});
-  if("IntersectionObserver" in window){
-    new IntersectionObserver(function(es){es.forEach(function(e){
-      if(e.isIntersecting){if(!userPaused&&!reduce)vplay()}else vid.pause()})},{threshold:.25}).observe(vin);
-  }else if(!reduce){vplay()}
-  $("lang").onclick=function(){lang=lang==="it"?"en":"it";render();vidUI()};
+  var spy=null;
+  function navSpy(){
+    if(!("IntersectionObserver" in window))return;
+    if(spy)spy.disconnect();
+    var vis={};
+    spy=new IntersectionObserver(function(es){
+      es.forEach(function(e){vis[e.target.id]=e.isIntersecting?e.intersectionRatio:0});
+      var best=null,bv=0;NAV.forEach(function(n){if((vis[n[0]]||0)>bv){bv=vis[n[0]];best=n[0]}});
+      [].forEach.call($("qnav").children,function(a){a.classList.toggle("on",a.dataset.t===best)})
+    },{threshold:[0,.2,.5,.8]});
+    NAV.forEach(function(n){var t=document.getElementById(n[0]);if(t)spy.observe(t)});
+  }
+  $("lang").onclick=function(){lang=lang==="it"?"en":"it";render();vidUI();buildNav()};
   $("country").onchange=function(){country=this.value;renderCart()};
-  render();vidUI();refresh();
+  render();vidUI();buildNav();refresh();
 })();
 </script>
 </body>
