@@ -23,3 +23,10 @@
   # Always revalidate: a 4-hour cached copy kept old terms on phones after rev18 went live (12-07).
   ! Cache-Control
   Cache-Control: no-cache
+
+# /merch/ (PayPal checkout): the PayPal popup must keep its link to this page. With COOP same-origin the popup
+# opens BLANK and the SDK falls back to a gray overlay (12-13). same-origin-allow-popups is PayPal's documented value.
+# Rollback: delete this block (or git revert) - the page then behaves as before.
+/merch/*
+  ! Cross-Origin-Opener-Policy
+  Cross-Origin-Opener-Policy: same-origin-allow-popups
