@@ -19,7 +19,7 @@ export const FREE_ITALY_CENTS = 10000;
 export const FREE_EUROPE_CENTS = 20000;
 const SHIP_ITALY = 1000;
 const SHIP_EUROPE = 4900;
-export const FREE_WORLD_CENTS = 25000;   // PLACEHOLDER rest-of-world terms: operator to confirm
+export const FREE_WORLD_CENTS = 25000;   // rest-of-world terms confirmed by the operator 2026-12-13
 const SHIP_WORLD = 5900;
 export const EUROPE = ["AT","BE","BG","HR","CY","CZ","DK","EE","FI","FR","DE","GR","HU","IE","LV","LT","LU","MT","NL","PL","PT","RO","SK","SI","ES","SE","IS","LI","NO","CH","GB","MC","SM"];
 // Every ISO 3166-1 country PayPal can ship to, minus the embargoed ones (CU IR KP SY RU BY).
