@@ -118,8 +118,8 @@ test("order: hold + PayPal order built from server numbers (client price ignored
 test("order: kill switch, missing secret, cross-site and sold-out all refuse", async () => {
   const st = { calls: [] }, off = fakePayPal(st);
   try {
-    assert.equal((await placeOrder(mkEnv({ MERCH_OPEN: "0" })))[0], 503);
-    assert.equal((await placeOrder(mkEnv({ PAYPAL_CLIENT_SECRET: "" })))[0], 503);
+    assert.equal((await placeOrder(mkEnv({ MERCH_OPEN: "0" })))[0], 423);
+    assert.equal((await placeOrder(mkEnv({ PAYPAL_CLIENT_SECRET: "" })))[0], 423);
     const env = mkEnv();
     assert.equal((await order({ request: req("/api/merch-order", cart(1), { Origin: "https://evil.example" }), env })).status, 403);
     assert.equal((await order({ request: new Request("https://toffler.dev/api/merch-order", { method: "POST", body: JSON.stringify(cart(1)) }), env })).status, 403);
@@ -130,7 +130,7 @@ test("order: kill switch, missing secret, cross-site and sold-out all refuse", a
 });
 test("order: PayPal failure releases the hold at once", async () => {
   const real = globalThis.fetch; globalThis.fetch = async () => new Response("{}", { status: 500 });
-  try { const env = mkEnv(); const [s] = await placeOrder(env); assert.equal(s, 502); assert.equal((await M.stock(env.MERCH_DB)).remaining, 35); }
+  try { const env = mkEnv(); const [s] = await placeOrder(env); assert.equal(s, 424); assert.equal((await M.stock(env.MERCH_DB)).remaining, 35); }
   finally { globalThis.fetch = real; }
 });
 test("order: PayPal login failure reports a safe reason, releases the hold, trims the secret", async () => {
@@ -139,7 +139,7 @@ test("order: PayPal login failure reports a safe reason, releases the hold, trim
   try {
     const env = mkEnv({ PAYPAL_CLIENT_SECRET: "sek\n" });
     const r = await order({ request: req("/api/merch-order", cart(1)), env }); const b = await r.json();
-    assert.equal(r.status, 502); assert.equal(b.error, "paypal_unavailable");
+    assert.equal(r.status, 424); assert.equal(b.error, "paypal_unavailable");
     assert.match(b.reason, /paypal_auth_401 invalid_client/); assert.ok(!JSON.stringify(b).includes("LEAK-ME"));
     assert.equal(seen[0], "Basic " + btoa(env.PAYPAL_CLIENT_ID + ":sek"));   // newline trimmed
     assert.equal((await M.stock(env.MERCH_DB)).remaining, 35);
@@ -150,7 +150,7 @@ test("order: PayPal create rejection reports the PayPal issue code", async () =>
   globalThis.fetch = async (u) => String(u).endsWith("/token") || String(u).endsWith("/oauth2/token")
     ? new Response(JSON.stringify({ access_token: "T" }), { status: 200 })
     : new Response(JSON.stringify({ name: "UNPROCESSABLE_ENTITY", details: [{ issue: "ITEM_TOTAL_MISMATCH", description: "x" }] }), { status: 422 });
-  try { const env = mkEnv(); const r = await order({ request: req("/api/merch-order", cart(1)), env }); const b = await r.json(); assert.equal(r.status, 502); assert.match(b.reason, /paypal_create_422 ITEM_TOTAL_MISMATCH/); }
+  try { const env = mkEnv(); const r = await order({ request: req("/api/merch-order", cart(1)), env }); const b = await r.json(); assert.equal(r.status, 424); assert.match(b.reason, /paypal_create_422 ITEM_TOTAL_MISMATCH/); }
   finally { globalThis.fetch = real; }
 });
 test("capture: happy path counts the sale once; repeat is idempotent", async () => {
