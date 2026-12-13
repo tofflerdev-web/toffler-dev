@@ -19,7 +19,15 @@ export const FREE_ITALY_CENTS = 10000;
 export const FREE_EUROPE_CENTS = 20000;
 const SHIP_ITALY = 1000;
 const SHIP_EUROPE = 4900;
+export const FREE_WORLD_CENTS = 25000;   // PLACEHOLDER rest-of-world terms: operator to confirm
+const SHIP_WORLD = 5900;
 export const EUROPE = ["AT","BE","BG","HR","CY","CZ","DK","EE","FI","FR","DE","GR","HU","IE","LV","LT","LU","MT","NL","PL","PT","RO","SK","SI","ES","SE","IS","LI","NO","CH","GB","MC","SM"];
+// Every ISO 3166-1 country PayPal can ship to, minus the embargoed ones (CU IR KP SY RU BY).
+export const WORLD = ("AD AE AF AG AI AL AM AO AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BW BZ " +
+  "CA CC CD CF CG CH CI CK CL CM CN CO CR CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GT GU GW GY " +
+  "HK HN HR HT HU ID IE IL IM IN IQ IS IT JE JM JO JP KE KG KH KI KM KN KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ " +
+  "NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SZ TC TD TG TH TJ TK TL TM TN TO TR TT TV TW TZ " +
+  "UA UG US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW").split(" ");
 
 const HEADERS = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" };
 export const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: HEADERS });
@@ -28,6 +36,7 @@ export const euro = (cents) => (cents / 100).toFixed(2);
 export function shippingCents(country, subtotal) {
   if (country === "IT") return subtotal >= FREE_ITALY_CENTS ? 0 : SHIP_ITALY;
   if (EUROPE.includes(country)) return subtotal >= FREE_EUROPE_CENTS ? 0 : SHIP_EUROPE;
+  if (WORLD.includes(country)) return subtotal >= FREE_WORLD_CENTS ? 0 : SHIP_WORLD;
   return null;
 }
 

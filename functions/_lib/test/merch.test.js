@@ -33,10 +33,14 @@ test("price and shipping rules", () => {
   assert.equal(val(cart(7, "FR")).shipping, 0);         // 210 >= 200 Europe free
   assert.equal(M.shippingCents("IT", 10000), 0);        // threshold is inclusive
   assert.equal(M.shippingCents("IT", 9999), 1000);
-  assert.equal(M.shippingCents("US", 3000), null);
+  assert.equal(M.shippingCents("US", 3000), 5900);       // worldwide
+  assert.equal(M.shippingCents("US", 24999), 5900);
+  assert.equal(M.shippingCents("JP", 25000), 0);         // rest-of-world free threshold inclusive
+  assert.equal(M.shippingCents("KP", 3000), null);       // embargoed / unknown stay refused
+  assert.equal(M.shippingCents("ZZ", 3000), null);
 });
 test("cart validation rejects tampering", () => {
-  for (const b of [null, {}, { items: [], country: "IT" }, cart(0), cart(11), cart(1, "USA"), cart(1, "US"),
+  for (const b of [null, {}, { items: [], country: "IT" }, cart(0), cart(11), cart(1, "USA"), cart(1, "KP"),
     { items: [{ design: "x", size: "M", qty: 1 }], country: "IT" }, { items: [{ design: "maid", size: "XXL", qty: 1 }], country: "IT" },
     { items: [{ design: "maid", size: "M", qty: 1.5 }], country: "IT" }, { items: [{ design: "maid", size: "M", qty: "1" }], country: "IT" },
     { items: [{ design: "maid", size: "M", qty: 6 }, { design: "ricebowl", size: "S", qty: 6 }], country: "IT" }])

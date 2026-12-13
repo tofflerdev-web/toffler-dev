@@ -40,6 +40,7 @@ legend{font-weight:800;margin-bottom:8px}
 .sizes button{min-width:52px;height:46px;border-radius:16px;border:2px solid var(--line);background:var(--panel);font-weight:800}
 .sizes button[aria-pressed="true"]{border-color:var(--peach);background:var(--peach-soft)}
 .buy{display:block;width:100%;margin-top:20px;border:0;border-radius:999px;padding:15px;font-weight:800;font-size:17px;background:var(--peach);color:#43241a;box-shadow:var(--shadow)}
+.shiplink{display:inline-block;margin-top:6px;font-size:14px;color:var(--dim);text-decoration:underline}
 .note{margin-top:12px;font-size:14px;color:var(--dim);min-height:1.6em}
 .next{padding:22px;text-align:center;border-style:dashed;margin-bottom:26px}
 .next b{display:block;font-size:19px}
@@ -68,7 +69,7 @@ footer a{color:var(--blue)}
 .row.total{font-weight:800;font-size:20px;border-top:2px solid var(--line);margin-top:6px;padding-top:12px}
 select{font:inherit;border:2px solid var(--line);border-radius:14px;padding:9px 12px;background:var(--panel);color:var(--text);max-width:100%}
 .ship label{font-weight:800;display:block;margin:14px 0 6px}
-#paypal{margin-top:16px;min-height:50px}
+#pp-buttons{margin-top:16px;min-height:50px}
 .banner{padding:14px 18px;border-radius:18px;margin:18px 0;font-weight:700}
 .banner.warn{background:var(--butter);color:#5d4310}.banner.ok{background:var(--mint-soft)}.banner.bad{background:var(--peach-soft)}
 .left{display:inline-block;margin-top:12px;margin-left:8px;background:var(--mint-soft);border-radius:999px;padding:5px 14px;font-weight:700;font-size:14px}
@@ -95,11 +96,12 @@ select{font:inherit;border:2px solid var(--line);border-radius:14px;padding:9px 
     <div class="ship hide" id="shipBox">
       <label for="country" data-t="country"></label>
       <select id="country"></select>
+      <p class="note"><a href="/merch/shipping.html" data-t="shipTbl"></a></p>
       <div class="row"><span data-t="sub1"></span><span id="vSub"></span></div>
       <div class="row"><span data-t="ship1"></span><span id="vShip"></span></div>
       <div class="row total"><span data-t="total"></span><span id="vTot"></span></div>
       <p class="note" id="freeHint"></p>
-      <div id="paypal"></div>
+      <div id="pp-buttons"></div>
       <p class="note" id="payNote" role="status"></p>
     </div>
   </section>
@@ -119,11 +121,12 @@ select{font:inherit;border:2px solid var(--line);border-radius:14px;padding:9px 
   ];
   var T={
     it:{title:"Chibi tee run · edizione limitata",sub:"Solo 35 magliette in tutto, su tutti i design e le taglie. Finite quelle, questa serie chiude. Ogni maglietta aiuta a pagare gli strumenti AI con cui costruiamo siti e progetti per le attività locali.",
-      price:"+ spedizione",edition:"Edizione limitata: 35 pezzi in tutto",f1:"T-shirt bianca, taglie S M L XL",f2:"Stampa a colori sul davanti",f3:"Stampata su ordinazione, pronta in circa 24 ore",size:"Taglia",add:"Aggiungi al carrello",pick:"Scegli una taglia.",added:"Aggiunta al carrello ✓",
+      price:"+ spedizione in tutto il mondo",shipTbl:"Tabella spedizioni",edition:"Edizione limitata: 35 pezzi in tutto",f1:"T-shirt bianca, taglie S M L XL",f2:"Stampa a colori sul davanti",f3:"Stampata su ordinazione, pronta in circa 24 ore",size:"Taglia",add:"Aggiungi al carrello",pick:"Scegli una taglia.",added:"Aggiunta al carrello ✓",
       chart:"Tabella taglie",chartSoon:"Misure in arrivo: scrivici se hai dubbi sulla taglia.",chartNote:"Maglietta unisex classica, misurata distesa: larghezza sotto le ascelle e lunghezza dietro. Misure indicative, tolleranza 2-4 cm. Dubbi? Misura una tua maglia e confronta.",chest:"Larghezza (cm)",len:"Lunghezza (cm)",
       cartH:"Carrello",cartEmpty:"Il carrello è vuoto.",country:"Paese di spedizione",sub1:"Maglie",ship1:"Spedizione",total:"Totale",remove:"rimuovi",
       freeIT:function(n){return n>0?"Aggiungi "+n+" maglia"+(n>1?"e":"")+" per la spedizione gratuita (da €100 in Italia).":"Spedizione gratuita!"},
       freeEU:function(n){return n>0?"Aggiungi "+n+" maglia"+(n>1?"e":"")+" per la spedizione gratuita (da €200 in Europa).":"Spedizione gratuita!"},
+      freeWW:function(n){return n>0?"Aggiungi "+n+" maglia"+(n>1?"e":"")+" per la spedizione gratuita (da €250 nel resto del mondo).":"Spedizione gratuita!"},
       free:"gratis",foot:"I dati dell'ordine servono solo a spedire la maglietta. Pagamento con PayPal.",
       closedPrev:"Gli ordini non sono ancora aperti: questa è un'anteprima.",soldOut:"SOLD OUT: tutte le 35 magliette sono state prese. Questa serie è chiusa. Grazie!",
       left:function(n){return "Ancora "+n+" di 35"},
@@ -131,11 +134,12 @@ select{font:inherit;border:2px solid var(--line);border-radius:14px;padding:9px 
       pending:"Pagamento in conferma. Controlla PayPal: se non vedi addebiti, riprova.",
       errors:{sold_out:"Spiacenti, le magliette sono finite.",not_enough_left:"Ne restano meno di quante ne hai nel carrello. Riduci la quantità.",too_many_holds:"Troppi tentativi aperti. Aspetta qualche minuto.",country_not_served:"Non spediamo in questo paese.",expired_or_sold_out:"Il tempo è scaduto o le magliette sono finite. Riprova.",order_check_failed:"L'indirizzo PayPal non coincide con il paese scelto. Scegli il paese giusto e riprova.",declined:"Pagamento rifiutato. Riprova con un altro metodo.",closed:"Gli ordini sono chiusi.",generic:"Qualcosa non va. Riprova."}},
     en:{title:"Chibi tee run · limited edition",sub:"Only 35 tees in total, across every design and size. When they are gone, this run closes. Each tee helps pay for the AI tools we use to build websites and projects for local businesses.",
-      price:"+ shipping",edition:"Limited edition: 35 pieces in total",f1:"White tee, sizes S M L XL",f2:"Full-colour print on the front",f3:"Printed on demand, ready in about 24 hours",size:"Size",add:"Add to cart",pick:"Pick a size.",added:"Added to cart ✓",
+      price:"+ worldwide shipping",shipTbl:"Shipping table",edition:"Limited edition: 35 pieces in total",f1:"White tee, sizes S M L XL",f2:"Full-colour print on the front",f3:"Printed on demand, ready in about 24 hours",size:"Size",add:"Add to cart",pick:"Pick a size.",added:"Added to cart ✓",
       chart:"Size chart",chartSoon:"Measurements coming soon: ask us if you are unsure about the size.",chartNote:"Classic unisex tee, measured laid flat: width under the arms and back length. Approximate, tolerance 2-4 cm. Unsure? Measure a tee you own and compare.",chest:"Width, flat (cm)",len:"Length (cm)",
       cartH:"Cart",cartEmpty:"Your cart is empty.",country:"Ship to",sub1:"Tees",ship1:"Shipping",total:"Total",remove:"remove",
       freeIT:function(n){return n>0?"Add "+n+" more tee"+(n>1?"s":"")+" for free shipping (from €100 in Italy).":"Free shipping!"},
       freeEU:function(n){return n>0?"Add "+n+" more tee"+(n>1?"s":"")+" for free shipping (from €200 in Europe).":"Free shipping!"},
+      freeWW:function(n){return n>0?"Add "+n+" more tee"+(n>1?"s":"")+" for free shipping (from €250 worldwide).":"Free shipping!"},
       free:"free",foot:"Order details are only used to ship your tee. Paid with PayPal.",
       closedPrev:"Orders are not open yet: this is a preview.",soldOut:"SOLD OUT: all 35 tees are gone. This run is closed. Thank you!",
       left:function(n){return n+" of 35 left"},
@@ -150,7 +154,9 @@ select{font:inherit;border:2px solid var(--line);border-radius:14px;padding:9px 
   function names(){try{return new Intl.DisplayNames([lang],{type:"region"})}catch(e){return {of:function(c){return c}}}}
   function pname(id){return PRODUCTS.filter(function(p){return p.id===id})[0].name}
   function qtyAll(){return cart.reduce(function(n,i){return n+i.qty},0)}
-  function ship(sub){return country==="IT"?(sub>=10000?0:1000):(sub>=20000?0:4900)}
+  function zone(){return country==="IT"?"IT":EUROPE.indexOf(country)>=0?"EU":"WW"}
+  var Z={IT:[10000,1000],EU:[20000,4900],WW:[25000,5900]};
+  function ship(sub){var z=Z[zone()];return sub>=z[0]?0:z[1]}
 
   function banner(kind,msg){var b=$("banner");if(!msg){b.className="banner hide";return}b.className="banner "+kind;b.textContent=msg}
   function status(){
@@ -171,6 +177,7 @@ select{font:inherit;border:2px solid var(--line);border-radius:14px;padding:9px 
       left.appendChild(th);sec.appendChild(left);
       var info=el("div","card info");info.appendChild(el("h2",null,p.name));
       var pr=el("p","price","€30");pr.appendChild(el("small",null,T[lang].price));info.appendChild(pr);
+      var sl=el("a","shiplink",T[lang].shipTbl);sl.href="/merch/shipping.html";info.appendChild(sl);
       info.appendChild(el("span","edition",T[lang].edition));
       var ul=el("ul");["f1","f2","f3"].forEach(function(k){ul.appendChild(el("li",null,T[lang][k]))});info.appendChild(ul);
       var fs=el("fieldset");fs.appendChild(el("legend",null,T[lang].size));var sz=el("div","sizes");
@@ -202,14 +209,14 @@ select{font:inherit;border:2px solid var(--line);border-radius:14px;padding:9px 
       var rm=el("button","rm",T[lang].remove);rm.type="button";rm.onclick=function(){cart=cart.filter(function(x){return x!==it});renderCart()};l.appendChild(rm);lines.appendChild(l)});
     var sub=n*PRICE,sh=ship(sub);
     $("vSub").textContent=eur(sub);$("vShip").textContent=sh?eur(sh):T[lang].free;$("vTot").textContent=eur(sub+sh);
-    var need=Math.ceil(((country==="IT"?10000:20000)-sub)/PRICE);
-    $("freeHint").textContent=country==="IT"?T[lang].freeIT(need):T[lang].freeEU(need);
+    var need=Math.ceil((Z[zone()][0]-sub)/PRICE);
+    $("freeHint").textContent=T[lang]["free"+zone()](need);
     if(n>0)mountPayPal();
   }
   function buildCountries(){
     var s=$("country");s.textContent="";var dn=names();
     var it=el("option",null,dn.of("IT"));it.value="IT";s.appendChild(it);
-    EUROPE.map(function(c){return [c,dn.of(c)]}).sort(function(a,b){return a[1].localeCompare(b[1],lang)}).forEach(function(c){var o=el("option",null,c[1]);o.value=c[0];s.appendChild(o)});
+    (cfg&&cfg.countries||EUROPE).filter(function(c){return c!=="IT"}).map(function(c){return [c,dn.of(c)]}).sort(function(a,b){return a[1].localeCompare(b[1],lang)}).forEach(function(c){var o=el("option",null,c[1]);o.value=c[0];s.appendChild(o)});
     s.value=country;
   }
   function loadSdk(){
@@ -238,11 +245,11 @@ select{font:inherit;border:2px solid var(--line);border-radius:14px;padding:9px 
         },
         onError:function(e){fail(e&&e.code)},
         onCancel:function(){}
-      }).render("#paypal");
-    }).catch(function(){mounted=false;$("payNote").textContent=T[lang].paypalFail});
+      }).render("#pp-buttons");
+    }).catch(function(e){mounted=false;if(window.console)console.error("PayPal SDK:",e);$("payNote").textContent=T[lang].paypalFail});
   }
   function fail(code){var m=T[lang].errors[code]||T[lang].errors.generic;$("payNote").textContent=m;banner("bad",m);refresh()}
-  function refresh(){return fetch("/api/merch-config",{cache:"no-store"}).then(function(r){return r.json()}).then(function(c){cfg=c;status();buildProducts();renderCart()}).catch(function(){})}
+  function refresh(){return fetch("/api/merch-config",{cache:"no-store"}).then(function(r){return r.json()}).then(function(c){cfg=c;buildCountries();status();buildProducts();renderCart()}).catch(function(){})}
   function render(){
     document.documentElement.lang=lang;
     document.querySelectorAll("[data-t]").forEach(function(e){e.textContent=T[lang][e.dataset.t]});
