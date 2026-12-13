@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>toffler.dev merch — shipping / spedizioni</title>
+<meta name="robots" content="noindex, nofollow">
+<style>
+
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:ui-rounded,"SF Pro Rounded","Nunito","Quicksand","Segoe UI",system-ui,sans-serif;color:var(--text);line-height:1.55;min-height:100vh;background:var(--bg);padding:24px}
+main{max-width:640px;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:28px}
+h1{font-size:26px;margin-bottom:8px}p,li{color:var(--dim);margin-top:10px}ul{margin-left:18px}
+table{width:100%;border-collapse:collapse;margin-top:16px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}th{font-size:13px;color:var(--dim)}
+a{color:var(--blue)}.top{display:flex;justify-content:space-between;margin-bottom:14px;font-size:14px}.hide{display:none}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><a href="/merch/" id="back"></a><a href="#" id="lang"></a></div>
+<h1 id="h"></h1>
+<p id="intro"></p>
+<table><thead><tr><th id="c1"></th><th id="c2"></th><th id="c3"></th></tr></thead>
+<tbody>
+<tr><td id="z1"></td><td>€10</td><td id="f1"></td></tr>
+<tr><td id="z2"></td><td>€49</td><td id="f2"></td></tr>
+<tr><td id="z3"></td><td>€59</td><td id="f3"></td></tr>
+</tbody></table>
+<ul><li id="n1"></li><li id="n2"></li><li id="n3"></li></ul>
+</main>
+<script>
+(function(){
+var T={it:{back:"← Torna al negozio",h:"Spedizioni",intro:"Spediamo in tutto il mondo. Le maglie sono stampate su ordinazione e partono in circa 24 ore dalla stampa.",
+ c1:"Destinazione",c2:"Spedizione",c3:"Gratis da",z1:"Italia",z2:"Europa (UE, Regno Unito, Svizzera, Norvegia, Islanda e altri)",z3:"Resto del mondo",f1:"€100",f2:"€200",f3:"€250",
+ n1:"Prezzo maglia: €30. Il costo di spedizione si somma all'ordine e lo vedi nel carrello prima di pagare.",n2:"Dazi, IVA e tasse doganali fuori dall'UE sono a carico di chi riceve.",n3:"Alcuni paesi non sono raggiungibili (sanzioni o restrizioni PayPal)."},
+ en:{back:"← Back to the shop",h:"Shipping",intro:"We ship worldwide. Tees are printed on demand and leave about 24 hours after printing.",
+ c1:"Destination",c2:"Shipping",c3:"Free from",z1:"Italy",z2:"Europe (EU, United Kingdom, Switzerland, Norway, Iceland and others)",z3:"Rest of the world",f1:"€100",f2:"€200",f3:"€250",
+ n1:"Tee price: €30. Shipping is added to the order and shown in your cart before you pay.",n2:"Duties, VAT and customs fees outside the EU are paid by the recipient.",n3:"A few countries cannot be reached (sanctions or PayPal restrictions)."}};
+var lang=(navigator.language||"it").slice(0,2)==="it"?"it":"en";
+function r(){document.documentElement.lang=lang;for(var k in T[lang])document.getElementById(k).textContent=T[lang][k];document.getElementById("lang").textContent=lang==="it"?"EN":"IT"}
+document.getElementById("lang").onclick=function(e){e.preventDefault();lang=lang==="it"?"en":"it";r()};
+r();
+})();
+</script>
+</body>
+</html>
