@@ -145,6 +145,14 @@ test("order: PayPal login failure reports a safe reason, releases the hold, trim
     assert.equal((await M.stock(env.MERCH_DB)).remaining, 35);
   } finally { globalThis.fetch = real; }
 });
+test("order: PayPal answering 200 PAYER_ACTION_REQUIRED (payment_source orders) is a created order", async () => {
+  const real = globalThis.fetch;
+  globalThis.fetch = async (u) => String(u).endsWith("/oauth2/token")
+    ? new Response(JSON.stringify({ access_token: "T" }), { status: 200 })
+    : new Response(JSON.stringify({ id: "PP200", status: "PAYER_ACTION_REQUIRED" }), { status: 200 });
+  try { const env = mkEnv(); const r = await order({ request: req("/api/merch-order", cart(1)), env }); const b = await r.json(); assert.equal(r.status, 200); assert.equal(b.id, "PP200"); assert.equal((await M.stock(env.MERCH_DB)).remaining, 34); }
+  finally { globalThis.fetch = real; }
+});
 test("order: PayPal create rejection reports the PayPal issue code", async () => {
   const real = globalThis.fetch;
   globalThis.fetch = async (u) => String(u).endsWith("/token") || String(u).endsWith("/oauth2/token")
