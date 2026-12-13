@@ -2,7 +2,7 @@
 import { ppError, ppReason, validateCart, reserve, setStatus, ipHash, sameOrigin, configured, accessToken, pp, orderBody, json } from "../_lib/merch.js";
 
 export async function onRequestPost({ request, env }) {
-  if (!configured(env)) return json({ error: "closed" }, 503);
+  if (!configured(env)) return json({ error: "closed" }, 423);
   if (!sameOrigin(request)) return json({ error: "forbidden" }, 403);
   if (+(request.headers.get("content-length") || 0) > 4096) return json({ error: "too_big" }, 413);
   let body;
@@ -24,6 +24,7 @@ export async function onRequestPost({ request, env }) {
     await setStatus(env.MERCH_DB, ref, "released"); // PayPal failed: give the pieces back at once
     const reason = ppReason(e);
     console.error("merch-order paypal failure: " + reason);   // visible in the Pages function logs; never contains a secret
-    return json({ error: "paypal_unavailable", reason }, 502);
+    // 424, not 502/504: Cloudflare swaps a 502/504 from a function for its own error page and drops our JSON body
+    return json({ error: "paypal_unavailable", reason }, 424);
   }
 }

@@ -3,7 +3,7 @@
 import { claimForCapture, getByPaypalId, setStatus, markPaid, checkApproved, sameOrigin, configured, accessToken, pp, euro, json } from "../_lib/merch.js";
 
 export async function onRequestPost({ request, env }) {
-  if (!configured(env)) return json({ error: "closed" }, 503);
+  if (!configured(env)) return json({ error: "closed" }, 423);
   if (!sameOrigin(request)) return json({ error: "forbidden" }, 403);
   let body;
   try { body = await request.json(); } catch { return json({ error: "bad_json" }, 400); }
