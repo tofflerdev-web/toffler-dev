@@ -73,6 +73,27 @@ select{font:inherit;border:2px solid var(--line);border-radius:14px;padding:9px 
 .banner{padding:14px 18px;border-radius:18px;margin:18px 0;font-weight:700}
 .banner.warn{background:var(--butter);color:#5d4310}.banner.ok{background:var(--mint-soft)}.banner.bad{background:var(--peach-soft)}
 .left{display:inline-block;margin-top:12px;margin-left:8px;background:var(--mint-soft);border-radius:999px;padding:5px 14px;font-weight:700;font-size:14px}
+
+/* ---- promo video box: cozy, colourful animated frame ---- */
+@property --vang{syntax:"<angle>";initial-value:0deg;inherits:false}
+.vbox{position:relative;margin:26px 0 8px;padding:10px;border-radius:30px;
+  background:conic-gradient(from var(--vang),#ff6b6b,#ff9f43,#ffd23f,#3ddc97,#2ec4b6,#4d96ff,#9b6bff,#ff6fb5,#ff6b6b);
+  animation:vspin 7s linear infinite;box-shadow:0 14px 40px rgba(155,107,255,.28),0 4px 14px rgba(255,111,181,.22)}
+@keyframes vspin{to{--vang:360deg}}
+.vbox::before{content:"";position:absolute;inset:-14px;border-radius:40px;background:inherit;filter:blur(22px);opacity:.38;z-index:-1}
+.vin{position:relative;border-radius:22px;overflow:hidden;background:#fffaf5;aspect-ratio:16/9}
+.vin video{display:block;width:100%;height:100%;object-fit:cover;background:#fffaf5}
+.vbar{position:absolute;left:0;right:0;bottom:0;display:flex;gap:8px;justify-content:center;padding:10px;background:linear-gradient(transparent,rgba(61,52,64,.34));opacity:.0;transition:opacity .25s}
+.vin:hover .vbar,.vin:focus-within .vbar,.vin.touch .vbar{opacity:1}
+.vbar button{font:inherit;font-weight:700;font-size:14px;padding:8px 14px;border:0;border-radius:999px;background:rgba(255,255,255,.92);color:var(--text);cursor:pointer;box-shadow:0 2px 8px rgba(61,52,64,.18)}
+.vbar button:hover{background:#fff;transform:translateY(-1px)}
+.vbar button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.vspark{position:absolute;font-size:34px;line-height:1;text-shadow:0 0 0 #fff,0 2px 6px rgba(61,52,64,.25);pointer-events:none;animation:vtwinkle 2.6s ease-in-out infinite}
+.vspark.s1{top:-20px;left:7%;color:#ffd23f}.vspark.s2{top:-18px;right:9%;animation-delay:.8s;color:#ff6fb5}.vspark.s3{bottom:-20px;left:16%;animation-delay:1.4s;color:#3ddc97}.vspark.s4{bottom:-18px;right:6%;animation-delay:.3s;color:#9b6bff}
+@keyframes vtwinkle{0%,100%{transform:scale(.7) rotate(0);opacity:.55}50%{transform:scale(1.25) rotate(18deg);opacity:1}}
+@media (hover:none){.vbar{opacity:1}}
+@media (prefers-reduced-motion:reduce){.vbox{animation:none}.vspark{animation:none}}
+@supports not (background:conic-gradient(from 0deg,red,blue)){.vbox{background:linear-gradient(120deg,#ff6b6b,#ffd23f,#3ddc97,#4d96ff,#ff6fb5)}}
 .hide{display:none!important}
 
 </style>
@@ -86,6 +107,17 @@ select{font:inherit;border:2px solid var(--line);border-radius:14px;padding:9px 
 <main class="wrap">
   <h1 data-t="title"></h1>
   <p class="sub" data-t="sub"></p>
+  <section class="vbox" id="vbox" aria-label="Promo video">
+    <span class="vspark s1" aria-hidden="true">&#10024;</span><span class="vspark s2" aria-hidden="true">&#9733;</span><span class="vspark s3" aria-hidden="true">&#9825;</span><span class="vspark s4" aria-hidden="true">&#10024;</span>
+    <div class="vin" id="vin">
+      <video id="vid" src="video/toffler_promo.mp4" poster="video/toffler_promo_poster.jpg" muted loop playsinline preload="metadata" disablepictureinpicture></video>
+      <div class="vbar">
+        <button type="button" id="vPlay"></button>
+        <button type="button" id="vSnd"></button>
+        <button type="button" id="vFs"></button>
+      </div>
+    </div>
+  </section>
   <div id="banner" class="banner hide" role="status"></div>
   <div class="products" id="products"></div>
 
@@ -127,7 +159,7 @@ select{font:inherit;border:2px solid var(--line);border-radius:14px;padding:9px 
   ];
   var T={
     it:{title:"Chibi tee run · edizione limitata",sub:"Solo 35 magliette in tutto, su tutti i design e le taglie. Finite quelle, questa serie chiude. Ogni maglietta aiuta a pagare gli strumenti AI con cui costruiamo siti e progetti per le attività locali.",
-      price:"+ spedizione in tutto il mondo",shipTbl:"Tabella spedizioni",edition:"Edizione limitata: 35 pezzi in tutto",f1:"T-shirt bianca, taglie S M L XL",f2:"Stampa a colori sul davanti",f3:"Stampata su ordinazione, pronta in circa 24 ore",f4:"100% cotone, tessuto denso di qualità medio-alta (base senza marchio)",size:"Taglia",add:"Aggiungi al carrello",pick:"Scegli una taglia.",added:"Aggiunta al carrello ✓",
+      vPlay:"▶ Play",vPause:"❚❚ Pausa",vOn:"♪ Musica ON",vOff:"♪ Musica OFF",vFull:"⛶ Schermo intero",vAria:"Video promozionale",price:"+ spedizione in tutto il mondo",shipTbl:"Tabella spedizioni",edition:"Edizione limitata: 35 pezzi in tutto",f1:"T-shirt bianca, taglie S M L XL",f2:"Stampa a colori sul davanti",f3:"Stampata su ordinazione, pronta in circa 24 ore",f4:"100% cotone, tessuto denso di qualità medio-alta (base senza marchio)",size:"Taglia",add:"Aggiungi al carrello",pick:"Scegli una taglia.",added:"Aggiunta al carrello ✓",
       chart:"Tabella taglie",chartSoon:"Misure in arrivo: scrivici se hai dubbi sulla taglia.",chartNote:"Maglietta unisex classica, misurata distesa: larghezza sotto le ascelle e lunghezza dietro. Misure indicative, tolleranza 2-4 cm. Dubbi? Misura una tua maglia e confronta.",chest:"Larghezza (cm)",len:"Lunghezza (cm)",
       cartH:"Carrello",cartEmpty:"Il carrello è vuoto.",country:"Paese di spedizione",sub1:"Maglie",ship1:"Spedizione",total:"Totale",remove:"rimuovi",
       freeIT:function(n){return n>0?"Aggiungi "+n+" maglia"+(n>1?"e":"")+" per la spedizione gratuita (da €100 in Italia).":"Spedizione gratuita!"},
@@ -140,7 +172,7 @@ select{font:inherit;border:2px solid var(--line);border-radius:14px;padding:9px 
       pending:"Pagamento in conferma. Controlla PayPal: se non vedi addebiti, riprova.",
       errors:{sold_out:"Spiacenti, le magliette sono finite.",not_enough_left:"Ne restano meno di quante ne hai nel carrello. Riduci la quantità.",too_many_holds:"Troppi tentativi aperti. Aspetta qualche minuto.",country_not_served:"Non spediamo in questo paese.",expired_or_sold_out:"Il tempo è scaduto o le magliette sono finite. Riprova.",order_check_failed:"L'indirizzo PayPal non coincide con il paese scelto. Scegli il paese giusto e riprova.",declined:"Pagamento rifiutato. Riprova con un altro metodo.",closed:"Gli ordini sono chiusi.",generic:"Qualcosa non va. Riprova."}},
     en:{title:"Chibi tee run · limited edition",sub:"Only 35 tees in total, across every design and size. When they are gone, this run closes. Each tee helps pay for the AI tools we use to build websites and projects for local businesses.",
-      price:"+ worldwide shipping",shipTbl:"Shipping table",edition:"Limited edition: 35 pieces in total",f1:"White tee, sizes S M L XL",f2:"Full-colour print on the front",f3:"Printed on demand, ready in about 24 hours",f4:"100% cotton, dense medium/high-quality fabric (unbranded blank)",size:"Size",add:"Add to cart",pick:"Pick a size.",added:"Added to cart ✓",
+      vPlay:"▶ Play",vPause:"❚❚ Pause",vOn:"♪ Music ON",vOff:"♪ Music OFF",vFull:"⛶ Full screen",vAria:"Promo video",price:"+ worldwide shipping",shipTbl:"Shipping table",edition:"Limited edition: 35 pieces in total",f1:"White tee, sizes S M L XL",f2:"Full-colour print on the front",f3:"Printed on demand, ready in about 24 hours",f4:"100% cotton, dense medium/high-quality fabric (unbranded blank)",size:"Size",add:"Add to cart",pick:"Pick a size.",added:"Added to cart ✓",
       chart:"Size chart",chartSoon:"Measurements coming soon: ask us if you are unsure about the size.",chartNote:"Classic unisex tee, measured laid flat: width under the arms and back length. Approximate, tolerance 2-4 cm. Unsure? Measure a tee you own and compare.",chest:"Width, flat (cm)",len:"Length (cm)",
       cartH:"Cart",cartEmpty:"Your cart is empty.",country:"Ship to",sub1:"Tees",ship1:"Shipping",total:"Total",remove:"remove",
       freeIT:function(n){return n>0?"Add "+n+" more tee"+(n>1?"s":"")+" for free shipping (from €100 in Italy).":"Free shipping!"},
@@ -262,9 +294,35 @@ select{font:inherit;border:2px solid var(--line);border-radius:14px;padding:9px 
     $("lang").textContent=lang==="it"?"EN":"IT";
     buildProducts();buildCountries();status();renderCart();
   }
-  $("lang").onclick=function(){lang=lang==="it"?"en":"it";render()};
+
+  /* ---- promo video box ---- */
+  var vid=$("vid"),vin=$("vin"),vbox=$("vbox");
+  function vidUI(){
+    $("vPlay").textContent=vid.paused?T[lang].vPlay:T[lang].vPause;
+    $("vSnd").textContent=vid.muted?T[lang].vOff:T[lang].vOn;
+    $("vFs").textContent=T[lang].vFull;
+    $("vPlay").setAttribute("aria-pressed",String(!vid.paused));
+    $("vSnd").setAttribute("aria-pressed",String(!vid.muted));
+    vbox.setAttribute("aria-label",T[lang].vAria);
+  }
+  var userPaused=false, reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function vplay(){var p=vid.play();if(p&&p.catch)p.catch(function(){})}
+  $("vPlay").onclick=function(){if(vid.paused){userPaused=false;vplay()}else{userPaused=true;vid.pause()}};
+  $("vSnd").onclick=function(){vid.muted=!vid.muted;if(!vid.muted&&vid.paused){userPaused=false;vplay()}vidUI()};
+  $("vFs").onclick=function(){
+    var r=vin.requestFullscreen||vin.webkitRequestFullscreen;
+    if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}
+    else if(r){r.call(vin)}else if(vid.webkitEnterFullscreen){vid.webkitEnterFullscreen()}
+  };
+  ["play","pause","volumechange"].forEach(function(e){vid.addEventListener(e,vidUI)});
+  vin.addEventListener("touchstart",function(){vin.classList.add("touch")},{passive:true});
+  if("IntersectionObserver" in window){
+    new IntersectionObserver(function(es){es.forEach(function(e){
+      if(e.isIntersecting){if(!userPaused&&!reduce)vplay()}else vid.pause()})},{threshold:.25}).observe(vin);
+  }else if(!reduce){vplay()}
+  $("lang").onclick=function(){lang=lang==="it"?"en":"it";render();vidUI()};
   $("country").onchange=function(){country=this.value;renderCart()};
-  render();refresh();
+  render();vidUI();refresh();
 })();
 </script>
 </body>
