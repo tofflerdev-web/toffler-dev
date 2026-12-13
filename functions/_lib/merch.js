@@ -140,13 +140,24 @@ export async function pp(env, path, { method = "GET", body, headers = {}, token 
   return { status: r.status, data };
 }
 
+// An Error that carries a short, secret-free reason string (PayPal error name / issue code) for the operator.
+export function ppError(code, detail) {
+  const e = new Error(code); e.detail = typeof detail === "string" ? detail.replace(/[^A-Za-z0-9_ .:-]/g, "").slice(0, 80) : "";
+  return e;
+}
+export const ppReason = (e) => (e && e.message ? String(e.message).replace(/[^A-Za-z0-9_ .:-]/g, "").slice(0, 60) : "unknown") + (e && e.detail ? " " + e.detail : "");
+
 export async function accessToken(env) {
   const r = await fetch(ppBase(env) + "/v1/oauth2/token", {
     method: "POST", signal: AbortSignal.timeout(15_000),
-    headers: { Authorization: "Basic " + btoa(env.PAYPAL_CLIENT_ID + ":" + env.PAYPAL_CLIENT_SECRET), "Content-Type": "application/x-www-form-urlencoded" },
+    // trim: a pasted secret with a trailing newline/space is a classic silent 401
+    headers: { Authorization: "Basic " + btoa(String(env.PAYPAL_CLIENT_ID).trim() + ":" + String(env.PAYPAL_CLIENT_SECRET).trim()), "Content-Type": "application/x-www-form-urlencoded" },
     body: "grant_type=client_credentials",
   });
-  if (!r.ok) throw new Error("paypal_auth_" + r.status);
+  if (!r.ok) {
+    let d = null; try { d = await r.json(); } catch { /* empty body */ }
+    throw ppError("paypal_auth_" + r.status, d?.error);          // e.g. invalid_client = wrong id/secret pair or wrong live/sandbox
+  }
   return (await r.json()).access_token;
 }
 

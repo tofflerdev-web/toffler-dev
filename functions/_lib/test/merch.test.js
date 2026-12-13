@@ -133,6 +133,26 @@ test("order: PayPal failure releases the hold at once", async () => {
   try { const env = mkEnv(); const [s] = await placeOrder(env); assert.equal(s, 502); assert.equal((await M.stock(env.MERCH_DB)).remaining, 35); }
   finally { globalThis.fetch = real; }
 });
+test("order: PayPal login failure reports a safe reason, releases the hold, trims the secret", async () => {
+  const seen = []; const real = globalThis.fetch;
+  globalThis.fetch = async (u, init = {}) => { seen.push(init.headers?.Authorization); return new Response(JSON.stringify({ error: "invalid_client", secret: "LEAK-ME" }), { status: 401 }); };
+  try {
+    const env = mkEnv({ PAYPAL_CLIENT_SECRET: "sek\n" });
+    const r = await order({ request: req("/api/merch-order", cart(1)), env }); const b = await r.json();
+    assert.equal(r.status, 502); assert.equal(b.error, "paypal_unavailable");
+    assert.match(b.reason, /paypal_auth_401 invalid_client/); assert.ok(!JSON.stringify(b).includes("LEAK-ME"));
+    assert.equal(seen[0], "Basic " + btoa(env.PAYPAL_CLIENT_ID + ":sek"));   // newline trimmed
+    assert.equal((await M.stock(env.MERCH_DB)).remaining, 35);
+  } finally { globalThis.fetch = real; }
+});
+test("order: PayPal create rejection reports the PayPal issue code", async () => {
+  const real = globalThis.fetch;
+  globalThis.fetch = async (u) => String(u).endsWith("/token") || String(u).endsWith("/oauth2/token")
+    ? new Response(JSON.stringify({ access_token: "T" }), { status: 200 })
+    : new Response(JSON.stringify({ name: "UNPROCESSABLE_ENTITY", details: [{ issue: "ITEM_TOTAL_MISMATCH", description: "x" }] }), { status: 422 });
+  try { const env = mkEnv(); const r = await order({ request: req("/api/merch-order", cart(1)), env }); const b = await r.json(); assert.equal(r.status, 502); assert.match(b.reason, /paypal_create_422 ITEM_TOTAL_MISMATCH/); }
+  finally { globalThis.fetch = real; }
+});
 test("capture: happy path counts the sale once; repeat is idempotent", async () => {
   const st = { calls: [], amount: "70.00" }, off = fakePayPal(st), env = mkEnv();
   try {
