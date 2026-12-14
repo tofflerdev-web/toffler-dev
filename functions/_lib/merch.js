@@ -33,6 +33,18 @@ export const WORLD = ("AD AE AF AG AI AL AM AO AR AS AT AU AW AX AZ BA BB BD BE 
   "UA UG US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW").split(" ");
 
 const HEADERS = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" };
+// ---- BIGFATTY promo code: a service offer (custom app), NEVER a price change on the tees. The code is only
+// recorded on the order; the Pi poller turns paid orders that carry it into an alert + a Desktop file.
+export const PROMO_CODE = "BIGFATTY";
+export const PROMO_UNTIL_MS = Date.UTC(2027, 11, 31, 22, 59, 59, 999); // 31 Dec 2027 23:59:59.999 CET (UTC+1 in winter)
+export function promoCheck(raw, now = Date.now()) {
+  if (raw === undefined || raw === null || raw === "") return { ok: true, code: null };   // no code: normal checkout
+  if (typeof raw !== "string" || raw.length > 40 || !/^[A-Za-z]+$/.test(raw.trim())) return { ok: false, error: "bad_code" };
+  if (raw.trim().toUpperCase() !== PROMO_CODE) return { ok: false, error: "bad_code" };
+  if (now > PROMO_UNTIL_MS) return { ok: false, error: "code_expired" };
+  return { ok: true, code: PROMO_CODE };
+}
+
 export const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: HEADERS });
 export const euro = (cents) => (cents / 100).toFixed(2);
 
@@ -78,14 +90,16 @@ export async function stock(db, now = Date.now()) {
 }
 
 // Atomic: inserts only if pieces are left AND this client has fewer than MAX_ACTIVE_PER_IP live holds.
-export async function reserve(db, ref, cart, ipHash, now = Date.now()) {
+export async function reserve(db, ref, cart, ipHash, now = Date.now(), promoCode = null) {
+  // With no code the INSERT is byte-for-byte the old one (so checkout cannot break if the promo_code column is missing).
+  const withPromo = promoCode !== null;
   const res = await db.prepare(
-    `INSERT INTO orders (ref,status,qty,items,country,subtotal_cents,shipping_cents,total_cents,ip_hash,created_at,expires_at)
-     SELECT ?,'reserved',?,?,?,?,?,?,?,?,?
+    `INSERT INTO orders (ref,status,qty,items,country,subtotal_cents,shipping_cents,total_cents,ip_hash,created_at,expires_at${withPromo ? ",promo_code" : ""})
+     SELECT ?,'reserved',?,?,?,?,?,?,?,?,?${withPromo ? ",?" : ""}
      WHERE (SELECT COALESCE(SUM(qty),0) FROM orders WHERE ${TAKEN}) + ? <= ?
        AND (SELECT COUNT(*) FROM orders WHERE ip_hash=? AND status='reserved' AND expires_at>?) < ?`
   ).bind(ref, cart.qty, JSON.stringify(cart.items), cart.country, cart.subtotal, cart.shipping, cart.total,
-         ipHash, now, now + RESERVE_MINUTES * 60_000, now, cart.qty, CAP, ipHash, now, MAX_ACTIVE_PER_IP).run();
+         ipHash, now, now + RESERVE_MINUTES * 60_000, ...(withPromo ? [promoCode] : []), now, cart.qty, CAP, ipHash, now, MAX_ACTIVE_PER_IP).run();
   if (res.meta.changes === 1) return { ok: true };
   const s = await stock(db, now);
   return { ok: false, error: s.remaining < cart.qty ? (s.remaining === 0 ? "sold_out" : "not_enough_left") : "too_many_holds", remaining: s.remaining };

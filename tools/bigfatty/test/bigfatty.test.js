@@ -89,3 +89,15 @@ test("launch-offer wording: no 'list price' reference claim anywhere; 2028 stand
   for(const d of [...shop.matchAll(/bfDesc:"((?:[^"\\]|\\.)*)"/g)].map(x=>x[1])){assert.match(d,/2028/);assert.match(d,/1[.,]000/)}
   assert.match(terms,/launch offer/);assert.match(it,/offerta di lancio/);
 });
+test("cart: BIGFATTY code box exists, is wired to the order, and never touches the price",()=>{
+  const c=strip(shop);
+  for(const id of ["promo","codeBtn","codeMsg","codeBox"]) assert.match(c,new RegExp('id="'+id+'"'));
+  assert.ok(c.indexOf('id="codeBox"')<c.indexOf('id="pp-buttons"'),"code box sits above the PayPal buttons");
+  assert.match(c,/\/api\/merch-code/);
+  assert.match(c,/body:JSON\.stringify\(\{items:cart,country:country,code:promo\|\|\(\$\("promo"\)\.value\.trim\(\)\|\|undefined\)\}\)/);
+  assert.match(c,/maxlength="24"/);
+  assert.doesNotMatch(c,/PRICE\s*=\s*PRICE\s*\*/);                       // no client-side discount maths
+  for(const k of ["codeLabel","codeApply","codeOk","codeBad","codeExpired","codeNet","thanksCode"]) assert.strictEqual(count(c,new RegExp("\\b"+k+':"',"g")),2,k+" in IT and EN");
+  assert.strictEqual(count(c,/bad_code:"/g),2);assert.strictEqual(count(c,/code_expired:"/g),2);
+  assert.match(c,/thanksCode/);assert.match(c,/tofflerdev@proton\.me/);
+});

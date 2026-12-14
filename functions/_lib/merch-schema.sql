@@ -19,6 +19,7 @@ CREATE TABLE IF NOT EXISTS orders (
   payer_name       TEXT,
   payer_email      TEXT,
   ship_json        TEXT,
-  paid_at          INTEGER
+  paid_at          INTEGER,
+  promo_code       TEXT
 );
 CREATE INDEX IF NOT EXISTS orders_status ON orders(status, expires_at);
