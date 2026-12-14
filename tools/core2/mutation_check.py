@@ -34,6 +34,8 @@ M = [  # (file, old, new, name)
  ("functions/_lib/merch.js", 'cart.country === PICKUP ? "NO_SHIPPING" : "GET_FROM_FILE"', '"GET_FROM_FILE"', "pickup asks PayPal for an address"),
  ("functions/_lib/merch.js", "if (row.country === PICKUP) return null;", "", "pickup address check not skipped"),
  ("functions/_lib/merch.js", "if (row.country === PICKUP) return null;", "if (row.country === PICKUP || true) return null;", "EVERY order skips the address/country check"),
+ ("functions/api/device-order.js", '!REF_RE.test(body.ref)', 'false', "device-chosen ref not validated"),
+ ("functions/api/device-order.js", 'if (body.ref !== undefined && (await getByRef(env.MERCH_DB, ref))) return json({ error: "ref_in_use" }, 409);', "", "a duplicate ref surfaces as a 500"),
  ("functions/_lib/merch.js", 'export const PICKUP = "XX";', 'export const PICKUP = "IT";', "pickup marker collides with a real country"),
 ]
 def run():

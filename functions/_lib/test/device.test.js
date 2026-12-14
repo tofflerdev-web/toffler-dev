@@ -425,3 +425,66 @@ test("pickup: the client's country is irrelevant - missing or nonsense still wor
     assert.equal((await order(env, { ...cart(1, "RU"), pickup: "yes" }))[0], 400);   // only boolean true counts
   } finally { off(); }
 });
+
+// ---- a device-chosen ref: a lost reply can never orphan a hold ------------------------------------------------------
+const MYREF = "0f8fad5b-d9cb-469f-a165-70867728950e";
+test("device-order: the device may choose the ref; it becomes the order ref, the PayPal custom_id and the idempotency key", async () => {
+  const st = {}, off = fakePayPal(st), env = mkEnv();
+  try {
+    const [s, b] = await order(env, { ...cart(1), ref: MYREF });
+    assert.deepEqual([s, b.ref], [200, MYREF]);
+    assert.equal(st.created.purchase_units[0].custom_id, MYREF);
+    assert.equal(rowOf(env, MYREF).status, "reserved");
+    assert.equal(st.calls.length > 0, true);
+    assert.equal((await order(env, cart(1)))[1].ref !== MYREF, true);          // without one the server still makes its own
+    assert.deepEqual(await status(env, MYREF), [200, { state: "waiting" }]);
+  } finally { off(); }
+});
+
+test("device-order: a ref that exists is refused (409) and the existing order is left exactly as it was", async () => {
+  const st = {}, off = fakePayPal(st), env = mkEnv();
+  try {
+    await order(env, { ...cart(2), ref: MYREF });
+    const before = JSON.stringify(rowOf(env, MYREF));
+    const [s, b] = await order(env, { ...cart(5, "DE"), ref: MYREF });
+    assert.deepEqual([s, b.error], [409, "ref_in_use"]);
+    assert.equal(JSON.stringify(rowOf(env, MYREF)), before);
+    assert.equal((await M.stock(env.MERCH_DB)).taken, 2);
+    // even a PAID order's ref can never be taken over
+    env.MERCH_DB.db.prepare("UPDATE orders SET status='paid' WHERE ref=?").run(MYREF);
+    assert.equal((await order(env, { ...cart(1), ref: MYREF }))[1].error, "ref_in_use");
+    assert.equal(rowOf(env, MYREF).status, "paid");
+  } finally { off(); }
+});
+
+test("device-order: two requests racing on the same fresh ref - one wins, the other gets 409, no 500, one hold", async () => {
+  const off = fakePayPal({}), env = mkEnv();
+  try {
+    const [a, b] = await Promise.all([order(env, { ...cart(1), ref: MYREF }), order(env, { ...cart(1), ref: MYREF })]);
+    assert.deepEqual([a[0], b[0]].sort(), [200, 409]);
+    assert.equal((await M.stock(env.MERCH_DB)).taken, 1);
+  } finally { off(); }
+});
+
+test("device-order: a malformed ref is refused with 400 and holds nothing", async () => {
+  const off = fakePayPal({}), env = mkEnv();
+  try {
+    for (const ref of ["nope", MYREF.toUpperCase(), MYREF + "x", "", 5, null, {}, ["a"], "0f8fad5b-d9cb-469f-a165-70867728950e\n", "../../etc"]) {
+      const [s, b] = await order(env, { ...cart(1), ref });
+      assert.deepEqual([s, b.error], [400, "bad_ref"], JSON.stringify(ref));
+    }
+    assert.equal((await M.stock(env.MERCH_DB)).taken, 0);
+  } finally { off(); }
+});
+
+test("a device that never got the reply can cancel by the ref it chose, and the pieces come back", async () => {
+  const off = fakePayPal({}), env = mkEnv();
+  try {
+    await order(env, { ...cart(3), ref: MYREF });                              // pretend the reply was lost
+    const r = await devCancel({ request: post("/api/device-cancel", { ref: MYREF }, dev), env });
+    assert.deepEqual(await r.json(), { ok: true, released: true, state: "expired" });
+    assert.equal((await M.stock(env.MERCH_DB)).taken, 0);
+    const none = await devCancel({ request: post("/api/device-cancel", { ref: "11111111-d9cb-469f-a165-70867728950e" }, dev), env });
+    assert.deepEqual(await none.json(), { ok: true, released: false, state: "unknown" });   // an order that never landed: 'unknown' = nothing was held
+  } finally { off(); }
+});

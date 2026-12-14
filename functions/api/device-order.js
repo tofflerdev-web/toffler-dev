@@ -2,7 +2,7 @@
 // Core2 POS: validate the cart (same rules as the web shop), hold the pieces, create the PayPal order and return the
 // buyer's approval link (rendered as a QR on the device). The buyer approves on their own phone.
 import { PICKUP, ppError, ppReason, validateCart, reserve, getByRef, setStatus, configured, accessToken, pp, orderBody, json } from "../_lib/merch.js";
-import { deviceAuth, unauthorized } from "../_lib/device.js";
+import { deviceAuth, unauthorized, REF_RE } from "../_lib/device.js";
 
 export async function onRequestPost({ request, env }) {
   if (!configured(env)) return json({ error: "closed" }, 423);
@@ -17,8 +17,19 @@ export async function onRequestPost({ request, env }) {
   if (!cart.ok) return json({ error: cart.error }, 400);
   if (pickup) cart = { ...cart, country: PICKUP, shipping: 0, total: cart.subtotal };
 
-  const ref = crypto.randomUUID();
-  const held = await reserve(env.MERCH_DB, ref, cart, auth.key);
+  // The DEVICE may choose the ref (a lowercase uuid). Then a lost or unreadable reply can never orphan a hold: the device knows the ref
+  // it asked for and can send device-cancel with it. A ref that already exists is refused (409) and the existing order is left untouched.
+  let ref = crypto.randomUUID();
+  if (body.ref !== undefined) {
+    if (typeof body.ref !== "string" || !REF_RE.test(body.ref)) return json({ error: "bad_ref" }, 400);
+    ref = body.ref;
+  }
+  let held;
+  try { held = await reserve(env.MERCH_DB, ref, cart, auth.key); }
+  catch (e) {                                                    // the UNIQUE ref refused it: an existing order (even a paid one) is never touched or taken over
+    if (body.ref !== undefined && (await getByRef(env.MERCH_DB, ref))) return json({ error: "ref_in_use" }, 409);
+    throw e;
+  }
   if (!held.ok) return json({ error: held.error, remaining: held.remaining ?? 0 }, 409);
 
   const origin = new URL(request.url).origin;
