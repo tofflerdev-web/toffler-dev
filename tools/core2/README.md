@@ -45,7 +45,7 @@ with `git -C <repo> revert -m 1 <sha>`). The new endpoints are additive, so remo
 
 ## Promo clips (TDV1)
 `GET /api/shop-feed` also lists `videos:[{id,name,url,sha256,bytes,w,h,fps,frames,lengthMs,rate}]` (additive: feed `v` stays 1). The files are `merch/core2/vid/<id>.tdv`,
-built from `merch/video/*.mp4` by `python3 tools/core2/build_videos.py` (needs ffmpeg): 320x180 baseline JPEG frames at 15 fps (q10) + 16 kHz mono s16 PCM, ~1.4 / 1.8 MB.
+built from `merch/video/*.mp4` by `python3 tools/core2/build_videos.py` (needs ffmpeg): 320x180 baseline JPEG frames at 12 fps (q10) + 16 kHz mono s16 PCM, ~1.4 / 1.8 MB.
 Container (little-endian): `"TDV1" | u16 w | u16 h | u16 fps | u16 nframes | u32 audioRate | u32 audioBytes | u32 frameSize[nframes] | frames | audio`.
 The Core2 downloads a clip the first time it is opened, checks sha256 + size against the feed, caches it on its SD card and plays it from PSRAM; a re-encoded clip has a new
 hash and is fetched again by itself. `_headers`: `/merch/core2/vid/*` is served as octet-stream with a 5-minute cache. Rollback: `git revert` the merge (the Core2 then sees no

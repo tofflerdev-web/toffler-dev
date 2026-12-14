@@ -2,13 +2,13 @@
 """Build the Core2 promo clips from the site's own videos (merch/video/*.mp4) into the TDV1 container the Core2 plays from its SD cache.
 
 TDV1 (little-endian):  "TDV1" | u16 w | u16 h | u16 fps | u16 nframes | u32 audioRate | u32 audioBytes | u32 frameSize[nframes] | frames (baseline JPEG) | audio (s16le mono)
-The Core2 (ESP32) decodes baseline JPEG only: 320x180 (the 16:9 video, centred on the 320x240 screen), 15 fps, q10; audio 16 kHz mono PCM.
+The Core2 (ESP32) decodes baseline JPEG only: 320x180 (the 16:9 video, centred on the 320x240 screen), 12 fps (15 fps measured 56-63 ms decode of a 66.7 ms budget on the Core2: no headroom), q10; audio 16 kHz mono PCM.
 Writes merch/core2/vid/<id>.tdv and functions/_lib/core2-videos.js (id, name, path, sha256, bytes, w, h, fps, frames, seconds, rate).
 Re-run after changing a promo video. Needs ffmpeg. Usage: python3 tools/core2/build_videos.py   (from the repo root)"""
 import hashlib, json, os, struct, subprocess, sys, tempfile, glob
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 VIDEOS = [("promo1", "PROMO 1", "toffler_promo.mp4"), ("promo2", "PROMO 2", "toffler_promo2.mp4")]
-W, H, FPS, RATE, Q = 320, 180, 15, 16000, 10
+W, H, FPS, RATE, Q = 320, 180, 12, 16000, 10
 out_dir = os.path.join(ROOT, "merch", "core2", "vid"); os.makedirs(out_dir, exist_ok=True)
 manifest = []
 for vid, name, src_name in VIDEOS:
