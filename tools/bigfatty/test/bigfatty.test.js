@@ -39,7 +39,7 @@ test("terms: IT and EN have identical structure",()=>{
 test("terms: every term the operator decided is present in both languages",()=>{
   for(const s of [it,en]){
     assert.match(s,/BIGFATTY/);assert.match(s,/€1[.,]000/);assert.match(s,/€500/);
-    assert.match(s,/40/);assert.match(s,/31/);assert.match(s,/2027/);assert.match(s,/23:59/);assert.match(s,/CET/);
+    assert.match(s,/40 (giorni|days)/);assert.match(s,/31 (dicembre|December) 2027/);assert.match(s,/23:59/);assert.match(s,/CET/);
     assert.match(s,/tofflerdev@proton\.me/);assert.match(s,/forfett|flat-rate/i);assert.match(s,/14/);
     assert.match(s,/personal deal|accordo personale/);
     assert.match(s,/R&amp;D|R&amp;S/);
@@ -66,4 +66,19 @@ test("shipping page defines every CSS variable it uses (:root fix)",()=>{
 });
 test("no secrets or stray tokens",()=>{
   assert.doesNotMatch(terms+shop,/sk-ant-|BEGIN [A-Z ]*PRIVATE KEY|ghp_[A-Za-z0-9]{20}/);
+});
+test("IT and EN carry the same numbers in the same order (prices, days, dates)",()=>{
+  const nums=x=>(x.replace(/<tr>[\s\S]*?<\/tr>/g,"").replace(/<[^>]+>/g," ").match(/\d[\d.,:]*/g)||[]).map(n=>n.replace(/[.,]/g,"")).filter(n=>n.length>1);
+  assert.deepStrictEqual(nums(it).filter(n=>!/^\d$/.test(n)).sort(),nums(en).filter(n=>!/^\d$/.test(n)).sort());
+});
+test("EN currency rows equal IT rows (digits only)",()=>{
+  const rows=x=>[...x.matchAll(/<tr><td>([A-Z]{3})<\/td><td>([^<]+)<\/td><td>([^<]+)<\/td><\/tr>/g)].map(m=>[m[1],m[2].replace(/\D/g,""),m[3].replace(/\D/g,"")].join(":"));
+  assert.deepStrictEqual(rows(it),rows(en));assert.ok(rows(en).length>=8);
+});
+test("no dead ODR reference; invoice per payment; terms never cached stale",()=>{
+  assert.doesNotMatch(terms,/ODR/);assert.match(it,/a ogni pagamento/);assert.match(en,/with each payment/);
+  assert.match(rd("_headers"),/\/merch\/bigfatty-terms\.html\s*\n\s*Cache-Control: no-cache/);
+});
+test("banner says 40 days FROM THE START in both languages",()=>{
+  assert.match(shop,/40 giorni dall\\'avvio/);assert.match(shop,/40 days from the start/);
 });
