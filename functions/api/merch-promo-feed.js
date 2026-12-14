@@ -1,16 +1,17 @@
 // GET /api/merch-promo-feed - PAID orders that carry a BIGFATTY code, for the operator's Pi poller (Desktop file + alert).
-// Bearer token (Pages secret MERCH_FEED_TOKEN), compared in constant time. No token configured = 503 (closed).
+// Bearer token. Pages stores only its SHA-256 (secret MERCH_FEED_TOKEN_SHA256, 64 lowercase hex), so the real token lives
+// ONLY on the operator's Pi; the digests are compared in constant time. Missing/malformed hash = 503 (closed).
 // Not same-origin: the Pi calls it. Never cached, never indexed. At most 35 tees exist, so the list is tiny.
 import { json } from "../_lib/merch.js";
 
-async function digest(s) { return new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s))); }
+async function sha256hex(s) { return [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map((b) => b.toString(16).padStart(2, "0")).join(""); }
 export async function tokenOk(env, header) {
-  const want = env.MERCH_FEED_TOKEN;
-  if (typeof want !== "string" || want.length < 32) return null;                 // not configured
+  const want = env.MERCH_FEED_TOKEN_SHA256;
+  if (typeof want !== "string" || !/^[0-9a-f]{64}$/.test(want)) return null;     // not configured
   const m = /^Bearer ([A-Za-z0-9_-]{32,200})$/.exec(header || "");
-  const a = await digest(m ? m[1] : ""), b = await digest(want);
+  const a = await sha256hex(m ? m[1] : "");
   let d = m ? 0 : 1;
-  for (let i = 0; i < a.length; i++) d |= a[i] ^ b[i];
+  for (let i = 0; i < 64; i++) d |= a.charCodeAt(i) ^ want.charCodeAt(i);
   return d === 0;
 }
 const euro = (c) => (c / 100).toFixed(2);

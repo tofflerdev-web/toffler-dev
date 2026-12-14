@@ -262,7 +262,9 @@ test("config: closed unless opened, exposes only counts, never the secret", asyn
 });
 
 // ---- BIGFATTY promo code -------------------------------------------------------------------------
+import { createHash } from "node:crypto";
 const FEED_TOKEN = "t".repeat(40);
+const FEED_SHA = createHash("sha256").update(FEED_TOKEN).digest("hex");   // what Pages stores: never the token itself
 const feedReq = (auth) => new Request("https://toffler.dev/api/merch-promo-feed", { headers: auth ? { Authorization: auth } : {} });
 test("promo: rules (case-insensitive, strict letters, expires 31 Dec 2027 23:59 CET)", () => {
   for (const ok of [undefined, null, ""]) assert.deepEqual(M.promoCheck(ok), { ok: true, code: null });
@@ -305,14 +307,15 @@ test("promo: /api/merch-code answers valid / invalid / cross-site / empty", asyn
   r = await call({ code: "bigfatty" }, { Origin: "https://evil.example" }); assert.equal(r.status, 403);
 });
 test("promo feed: closed without a token, 401 on a wrong/missing one, only PAID orders with a code on the right one", async () => {
-  const st = { calls: [], amount: "70.00" }, off = fakePayPal(st), env = mkEnv({ MERCH_FEED_TOKEN: FEED_TOKEN });
+  const st = { calls: [], amount: "70.00" }, off = fakePayPal(st), env = mkEnv({ MERCH_FEED_TOKEN_SHA256: FEED_SHA });
   try {
     await placeOrder(env, { ...cart(2), code: "BIGFATTY" });
     await capture({ request: req("/api/merch-capture", { id: "PPORDER123" }), env });
     const db = env.MERCH_DB.db, ins = (ref, status, code) => db.prepare("INSERT INTO orders (ref,status,qty,items,country,subtotal_cents,shipping_cents,total_cents,created_at,expires_at,promo_code,paid_at) VALUES (?,?,1,'[]','IT',3000,1000,4000,1,2,?,5)").run(ref, status, code);
     ins("paid-nocode", "paid", null); ins("reserved-code", "reserved", "BIGFATTY"); ins("refunded-code", "refunded", "BIGFATTY");
     assert.equal((await promoFeed({ request: feedReq("Bearer " + FEED_TOKEN), env: mkEnv() })).status, 503);          // not configured
-    for (const weak of ["", "short", "x".repeat(31)]) assert.equal((await promoFeed({ request: feedReq("Bearer " + weak), env: mkEnv({ MERCH_FEED_TOKEN: weak }) })).status, 503, "weak token must not open the feed");
+    for (const bad of ["", "short", "a".repeat(63), "A".repeat(64), "g".repeat(64), FEED_TOKEN]) assert.equal((await promoFeed({ request: feedReq("Bearer " + FEED_TOKEN), env: mkEnv({ MERCH_FEED_TOKEN_SHA256: bad }) })).status, 503, "a malformed hash (or the plaintext token) must keep the feed closed: " + bad.slice(0, 8));
+    assert.equal((await promoFeed({ request: feedReq("Bearer " + FEED_TOKEN), env: mkEnv({ MERCH_FEED_TOKEN: FEED_TOKEN }) })).status, 503, "the old plaintext variable no longer opens the feed");
     for (const bad of [null, "Bearer " + "x".repeat(40), "Bearer " + FEED_TOKEN + "x", FEED_TOKEN, "bearer " + FEED_TOKEN, "Bearer "])
       assert.equal((await promoFeed({ request: feedReq(bad), env })).status, 401, String(bad));
     const r = await promoFeed({ request: feedReq("Bearer " + FEED_TOKEN), env });
@@ -333,4 +336,15 @@ test("promo: a code order on a database that is not migrated yet fails cleanly: 
     assert.equal(st.calls.length, 0);
     assert.equal((await placeOrder(env, cart(2)))[0], 200);        // and the same DB still takes normal orders
   } finally { off(); }
+});
+test("promo feed: compares the WHOLE hash, and a missing token never matches even a hash of the empty string", async () => {
+  const flip = (h, i) => h.slice(0, i) + (h[i] === "0" ? "1" : "0") + h.slice(i + 1);
+  for (const i of [0, 1, 31, 62, 63]) {
+    const env = mkEnv({ MERCH_FEED_TOKEN_SHA256: flip(FEED_SHA, i) });
+    assert.equal((await promoFeed({ request: feedReq("Bearer " + FEED_TOKEN), env })).status, 401, "hash differing at char " + i);
+  }
+  const emptyHash = createHash("sha256").update("").digest("hex");
+  const env = mkEnv({ MERCH_FEED_TOKEN_SHA256: emptyHash });
+  assert.equal((await promoFeed({ request: feedReq(null), env })).status, 401);
+  assert.equal((await promoFeed({ request: feedReq("Bearer "), env })).status, 401);
 });
