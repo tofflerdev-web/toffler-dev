@@ -82,3 +82,10 @@ test("no dead ODR reference; invoice per payment; terms never cached stale",()=>
 test("banner says 40 days FROM THE START in both languages",()=>{
   assert.match(shop,/40 giorni dall\\'avvio/);assert.match(shop,/40 days from the start/);
 });
+test("launch-offer wording: no 'list price' reference claim anywhere; 2028 standard price stated in both languages",()=>{
+  const all=terms+shop;
+  assert.doesNotMatch(all,/list price|prezzo di listino|Listino/i);
+  assert.match(it,/1° gennaio 2028/);assert.match(en,/1 January 2028/);
+  for(const d of [...shop.matchAll(/bfDesc:"((?:[^"\\]|\\.)*)"/g)].map(x=>x[1])){assert.match(d,/2028/);assert.match(d,/1[.,]000/)}
+  assert.match(terms,/launch offer/);assert.match(it,/offerta di lancio/);
+});
