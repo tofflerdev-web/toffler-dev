@@ -37,6 +37,13 @@
   Cache-Control: no-store
   X-Robots-Tag: noindex, nofollow
 
+# Core2 promo clips (TDV1): fetched by the Core2 POS, cached on its SD card by sha256. Short cache so a re-encoded clip reaches the device quickly.
+# Rollback: delete this block (or git revert).
+/merch/core2/vid/*
+  Cache-Control: public, max-age=300
+  Content-Type: application/octet-stream
+  X-Robots-Tag: noindex, nofollow
+
 # BIGFATTY terms: legal text must never be served stale (same lesson as the skin-demo terms, 12-07).
 # Rollback: delete this block (or git revert).
 /merch/bigfatty-terms.html

@@ -488,3 +488,49 @@ test("a device that never got the reply can cancel by the ref it chose, and the 
     assert.deepEqual(await none.json(), { ok: true, released: false, state: "unknown" });   // an order that never landed: 'unknown' = nothing was held
   } finally { off(); }
 });
+
+// ---- promo clips (TDV1) --------------------------------------------------------------------------------------------------
+test("shop-feed lists the promo clips; every clip matches the file on disk and is a well-formed TDV1 container", async () => {
+  const f = await (await feed({ request: get("/api/shop-feed"), env: mkEnv() })).json();
+  assert.deepEqual(f.videos.map((v) => v.id), ["promo1", "promo2"]);
+  for (const v of f.videos) {
+    assert.match(v.url, /^https:\/\/toffler\.dev\/merch\/core2\/vid\/promo[0-9]\.tdv$/);
+    const raw = readFileSync(new URL("../../../merch/core2/vid/" + v.url.split("/").pop(), import.meta.url));
+    assert.equal(createHash("sha256").update(raw).digest("hex"), v.sha256);
+    assert.equal(raw.length, v.bytes);
+    assert.ok(v.bytes < 4 * 1024 * 1024, "a clip must fit the device's PSRAM buffer");
+    assert.equal(raw.subarray(0, 4).toString(), "TDV1");
+    const [w, h, fps, n] = [raw.readUInt16LE(4), raw.readUInt16LE(6), raw.readUInt16LE(8), raw.readUInt16LE(10)];
+    const [rate, abytes] = [raw.readUInt32LE(12), raw.readUInt32LE(16)];
+    assert.deepEqual([w, h, fps, n, rate], [v.w, v.h, v.fps, v.frames, v.rate]);
+    assert.ok(w <= 320 && h <= 240 && fps <= 15 && n > 0 && n <= 450);
+    let off = 20 + 4 * n, sum = 0;
+    for (let i = 0; i < n; i++) sum += raw.readUInt32LE(20 + 4 * i);
+    assert.equal(off + sum + abytes, raw.length, "header + frame table + frames + audio = the whole file");
+    for (let i = 0, p = off; i < n; i++) { const sz = raw.readUInt32LE(20 + 4 * i); assert.deepEqual([raw[p], raw[p + 1]], [0xff, 0xd8]); assert.ok(!raw.subarray(p, p + Math.min(sz, 700)).includes(Buffer.from([0xff, 0xc2])), "progressive"); p += sz; }
+    assert.equal(abytes % 2, 0, "audio is s16 mono");
+    assert.ok(Math.abs(abytes / 2 / rate * 1000 - v.lengthMs) < 100, "audio length matches the picture length");
+  }
+});
+
+test("the feed reply stays small enough for the Core2's 16 KB reply buffer", async () => {
+  const r = await feed({ request: get("/api/shop-feed"), env: mkEnv() });
+  assert.ok((await r.text()).length < 12000);
+});
+
+// ---- the web-only BIGFATTY offer must never reach the Core2 ---------------------------------------------------------------
+test("the Core2 is full price: a BIGFATTY code sent to device-order is ignored, never recorded, and the price never moves", async () => {
+  const st = {}, off = fakePayPal(st), env = mkEnv();
+  try {
+    const [s, b] = await order(env, { ...cart(2), code: "BIGFATTY", promo: "BIGFATTY", promoCode: "BIGFATTY", discount: 50, ref: MYREF });
+    assert.equal(s, 200);
+    assert.equal(b.subtotal, 6000, "2 tees at EUR 30.00, no discount");
+    assert.equal(rowOf(env, MYREF).promo_code ?? null, null, "the code is not recorded on a Core2 order");
+    assert.equal(b.total, b.subtotal + b.shipping, "the total is exactly list price + shipping");
+    assert.equal(st.created.purchase_units[0].amount.value, M.euro(6000 + b.shipping), "PayPal is asked for list price + shipping, nothing off");
+    const f = await (await feed({ request: get("/api/shop-feed"), env })).json();
+    assert.equal(f.priceCents, 3000, "the Core2 feed price is the list price");
+    assert.deepEqual(f.videos.map((v) => v.id), ["promo1", "promo2"], "the Core2 lists only its own two clips (the web's BIGFATTY video is not on the Core2)");
+    assert.ok(!JSON.stringify(f).toLowerCase().includes("bigfatty"));
+  } finally { off(); }
+});

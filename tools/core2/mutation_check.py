@@ -36,6 +36,9 @@ M = [  # (file, old, new, name)
  ("functions/_lib/merch.js", "if (row.country === PICKUP) return null;", "if (row.country === PICKUP || true) return null;", "EVERY order skips the address/country check"),
  ("functions/api/device-order.js", '!REF_RE.test(body.ref)', 'false', "device-chosen ref not validated"),
  ("functions/api/device-order.js", 'if (body.ref !== undefined && (await getByRef(env.MERCH_DB, ref))) return json({ error: "ref_in_use" }, 409);', "", "a duplicate ref surfaces as a 500"),
+ ("functions/api/shop-feed.js", "sha256: v.sha256, bytes: v.bytes, w: v.w", "sha256: v.sha256.replace('0','1'), bytes: v.bytes, w: v.w", "feed clip hash differs from the file"),
+ ("functions/api/shop-feed.js", "videos: CORE2_VIDEOS.map(", "videos: CORE2_VIDEOS.slice(1).map(", "feed drops a clip"),
+ ("functions/api/shop-feed.js", "url: origin + v.path", "url: v.path", "clip url not absolute"),
  ("functions/_lib/merch.js", 'export const PICKUP = "XX";', 'export const PICKUP = "IT";', "pickup marker collides with a real country"),
 ]
 def run():

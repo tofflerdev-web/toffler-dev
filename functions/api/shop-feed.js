@@ -3,6 +3,7 @@
 // device-ready JPEG images with sha256. No order data, no secrets.
 import { CAP, PRICE_CENTS, SIZES, DESIGNS, EUROPE, WORLD, configured, stock, shippingCents, FREE_ITALY_CENTS, FREE_EUROPE_CENTS, FREE_WORLD_CENTS, json } from "../_lib/merch.js";
 import { CORE2_ASSETS } from "../_lib/core2-assets.js";
+import { CORE2_VIDEOS } from "../_lib/core2-videos.js";
 
 export async function onRequestGet({ request, env }) {
   const origin = new URL(request.url).origin;
@@ -22,5 +23,7 @@ export async function onRequestGet({ request, env }) {
       id, name,
       images: (CORE2_ASSETS[id] || []).map((i) => ({ kind: i.kind, url: origin + i.path, sha256: i.sha256, bytes: i.bytes, w: i.w, h: i.h })),
     })),
+    // promo clips in the TDV1 container (tools/core2/build_videos.py): the Core2 caches them on its SD card, keyed by sha256
+    videos: CORE2_VIDEOS.map((v) => ({ id: v.id, name: v.name, url: origin + v.path, sha256: v.sha256, bytes: v.bytes, w: v.w, h: v.h, fps: v.fps, frames: v.frames, lengthMs: Math.round(v.seconds * 1000), rate: v.rate })),
   });
 }
