@@ -78,6 +78,12 @@ footer a{color:var(--blue)}
 select{font:inherit;border:2px solid var(--line);border-radius:14px;padding:9px 12px;background:var(--panel);color:var(--text);max-width:100%}
 .ship label{font-weight:800;display:block;margin:14px 0 6px}
 #pp-buttons{margin-top:16px;min-height:50px}
+.codebox{margin-top:16px}.codebox label{font-weight:700}
+.coderow{display:flex;gap:8px;margin-top:6px}
+.coderow input{flex:1;min-width:0;font:inherit;padding:10px 16px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--text);text-transform:uppercase;letter-spacing:.06em}
+.coderow input:focus-visible,.coderow button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.coderow button{font-weight:800;padding:10px 18px;border:0;border-radius:999px;background:var(--butter);color:#5d4310;box-shadow:var(--shadow)}
+.codemsg{margin-top:8px;font-weight:700}.codemsg.ok{color:#1f6b4a}.codemsg.bad{color:#b0412a}
 .banner{padding:14px 18px;border-radius:18px;margin:18px 0;font-weight:700}
 .banner.warn{background:var(--butter);color:#5d4310}.banner.ok{background:var(--mint-soft)}.banner.bad{background:var(--peach-soft)}
 .left{display:inline-block;margin-top:12px;margin-left:8px;background:var(--mint-soft);border-radius:999px;padding:5px 14px;font-weight:700;font-size:14px}
@@ -170,6 +176,11 @@ select{font:inherit;border:2px solid var(--line);border-radius:14px;padding:9px 
       <div class="row"><span data-t="ship1"></span><span id="vShip"></span></div>
       <div class="row total"><span data-t="total"></span><span id="vTot"></span></div>
       <p class="note" id="freeHint"></p>
+      <div class="codebox" id="codeBox">
+        <label for="promo" data-t="codeLabel"></label>
+        <div class="coderow"><input id="promo" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24"><button type="button" id="codeBtn" data-t="codeApply"></button></div>
+        <p class="note codemsg" id="codeMsg" role="status"></p>
+      </div>
       <div id="pp-buttons"></div>
       <p class="note" id="payNote" role="status"></p>
     </div>
@@ -216,7 +227,7 @@ select{font:inherit;border:2px solid var(--line);border-radius:14px;padding:9px 
   ];
   var T={
     it:{title:"Chibi tee run · edizione limitata",sub:"Solo 35 magliette in tutto, su tutti i design e le taglie. Finite quelle, questa serie chiude. Ogni maglietta aiuta a pagare gli strumenti AI con cui costruiamo siti e progetti per le attività locali.",
-      vPlay:"▶ Play",vPause:"❚❚ Pausa",vOn:"♪ Musica ON",vOff:"♪ Musica OFF",vFull:"⛶ Schermo intero",vAria:"Video promozionale",navBig:"★ BIGFATTY",bfDesc:"Offerta di lancio al 50%: un'app full-stack su misura sviluppata da toffler.dev, R&S + messa online completa, pronta in 40 giorni dall\'avvio, a €500 fino al 31 dicembre 2027. Dal 1° gennaio 2028 il prezzo standard sarà €1.000. Si attiva con l\'acquisto di almeno una maglia.",bfTerms:"Termini e condizioni dell'offerta →",navVideo:"Video",navTee:"Maglia",navCart:"Carrello",price:"+ spedizione in tutto il mondo",shipTbl:"Tabella spedizioni",edition:"Edizione limitata: 35 pezzi in tutto",f1:"T-shirt bianca, taglie S M L XL",f2:"Stampa a colori sul davanti",f3:"Stampata su ordinazione, pronta in circa 24 ore",f4:"100% cotone, tessuto denso di qualità medio-alta (base senza marchio)",size:"Taglia",add:"Aggiungi al carrello",pick:"Scegli una taglia.",added:"Aggiunta al carrello ✓",
+      vPlay:"▶ Play",vPause:"❚❚ Pausa",vOn:"♪ Musica ON",vOff:"♪ Musica OFF",vFull:"⛶ Schermo intero",vAria:"Video promozionale",codeLabel:"Hai un codice? (es. BIGFATTY)",codeApply:"Applica",codeOk:"★ BIGFATTY attivo: l\'offerta di lancio per un\'app su misura verrà registrata con il tuo ordine. Il prezzo delle magliette non cambia.",codeBad:"Codice non valido.",codeExpired:"Questo codice è scaduto.",codeNet:"Non riesco a controllare il codice ora. Riprova tra poco.",codeOff:"Codice rimosso.",thanksCode:"Grazie! Pagamento ricevuto. PayPal ti manda la ricevuta; la maglietta parte appena stampata. Il tuo codice BIGFATTY è registrato: scrivi a tofflerdev@proton.me con la tua idea di app (vedi i termini dell\'offerta).",navBig:"★ BIGFATTY",bfDesc:"Offerta di lancio al 50%: un'app full-stack su misura sviluppata da toffler.dev, R&S + messa online completa, pronta in 40 giorni dall\'avvio, a €500 fino al 31 dicembre 2027. Dal 1° gennaio 2028 il prezzo standard sarà €1.000. Si attiva con l\'acquisto di almeno una maglia.",bfTerms:"Termini e condizioni dell'offerta →",navVideo:"Video",navTee:"Maglia",navCart:"Carrello",price:"+ spedizione in tutto il mondo",shipTbl:"Tabella spedizioni",edition:"Edizione limitata: 35 pezzi in tutto",f1:"T-shirt bianca, taglie S M L XL",f2:"Stampa a colori sul davanti",f3:"Stampata su ordinazione, pronta in circa 24 ore",f4:"100% cotone, tessuto denso di qualità medio-alta (base senza marchio)",size:"Taglia",add:"Aggiungi al carrello",pick:"Scegli una taglia.",added:"Aggiunta al carrello ✓",
       chart:"Tabella taglie",chartSoon:"Misure in arrivo: scrivici se hai dubbi sulla taglia.",chartNote:"Maglietta unisex classica, misurata distesa: larghezza sotto le ascelle e lunghezza dietro. Misure indicative, tolleranza 2-4 cm. Dubbi? Misura una tua maglia e confronta.",chest:"Larghezza (cm)",len:"Lunghezza (cm)",
       cartH:"Carrello",cartEmpty:"Il carrello è vuoto.",country:"Paese di spedizione",sub1:"Maglie",ship1:"Spedizione",total:"Totale",remove:"rimuovi",
       freeIT:function(n){return n>0?"Aggiungi "+n+" maglia"+(n>1?"e":"")+" per la spedizione gratuita (da €100 in Italia).":"Spedizione gratuita!"},
@@ -227,9 +238,9 @@ select{font:inherit;border:2px solid var(--line);border-radius:14px;padding:9px 
       left:function(n){return "Ancora "+n+" di 35"},
       loading:"Carico PayPal…",paypalFail:"Non riesco a caricare PayPal. Riprova tra poco.",thanks:"Grazie! Pagamento ricevuto. PayPal ti manda la ricevuta; la maglietta parte appena stampata.",
       pending:"Pagamento in conferma. Controlla PayPal: se non vedi addebiti, riprova.",
-      errors:{sold_out:"Spiacenti, le magliette sono finite.",not_enough_left:"Ne restano meno di quante ne hai nel carrello. Riduci la quantità.",too_many_holds:"Troppi tentativi aperti. Aspetta qualche minuto.",country_not_served:"Non spediamo in questo paese.",expired_or_sold_out:"Il tempo è scaduto o le magliette sono finite. Riprova.",order_check_failed:"L'indirizzo PayPal non coincide con il paese scelto. Scegli il paese giusto e riprova.",declined:"Pagamento rifiutato. Riprova con un altro metodo.",closed:"Gli ordini sono chiusi.",bad_reply:"Risposta inattesa dal server.",paypal_unavailable:"PayPal non risponde in questo momento. Riprova tra poco.",generic:"Qualcosa non va. Riprova."}},
+      errors:{bad_code:"Codice non valido. Toglilo o correggilo e riprova.",code_expired:"Questo codice è scaduto. Toglilo e riprova.",sold_out:"Spiacenti, le magliette sono finite.",not_enough_left:"Ne restano meno di quante ne hai nel carrello. Riduci la quantità.",too_many_holds:"Troppi tentativi aperti. Aspetta qualche minuto.",country_not_served:"Non spediamo in questo paese.",expired_or_sold_out:"Il tempo è scaduto o le magliette sono finite. Riprova.",order_check_failed:"L'indirizzo PayPal non coincide con il paese scelto. Scegli il paese giusto e riprova.",declined:"Pagamento rifiutato. Riprova con un altro metodo.",closed:"Gli ordini sono chiusi.",bad_reply:"Risposta inattesa dal server.",paypal_unavailable:"PayPal non risponde in questo momento. Riprova tra poco.",generic:"Qualcosa non va. Riprova."}},
     en:{title:"Chibi tee run · limited edition",sub:"Only 35 tees in total, across every design and size. When they are gone, this run closes. Each tee helps pay for the AI tools we use to build websites and projects for local businesses.",
-      vPlay:"▶ Play",vPause:"❚❚ Pause",vOn:"♪ Music ON",vOff:"♪ Music OFF",vFull:"⛶ Full screen",vAria:"Promo video",navBig:"★ BIGFATTY",bfDesc:"50% launch offer: a custom full-stack app developed by toffler.dev, R&D + full live deployment, ready in 40 days from the start, for €500 until 31 December 2027. From 1 January 2028 the standard price will be €1,000. Activated by buying at least one tee.",bfTerms:"Offer terms and conditions →",navVideo:"Video",navTee:"Tee",navCart:"Cart",price:"+ worldwide shipping",shipTbl:"Shipping table",edition:"Limited edition: 35 pieces in total",f1:"White tee, sizes S M L XL",f2:"Full-colour print on the front",f3:"Printed on demand, ready in about 24 hours",f4:"100% cotton, dense medium/high-quality fabric (unbranded blank)",size:"Size",add:"Add to cart",pick:"Pick a size.",added:"Added to cart ✓",
+      vPlay:"▶ Play",vPause:"❚❚ Pause",vOn:"♪ Music ON",vOff:"♪ Music OFF",vFull:"⛶ Full screen",vAria:"Promo video",codeLabel:"Have a code? (e.g. BIGFATTY)",codeApply:"Apply",codeOk:"★ BIGFATTY active: the launch offer on a custom app will be registered with your order. The tee price does not change.",codeBad:"Invalid code.",codeExpired:"This code has expired.",codeNet:"Cannot check the code right now. Please try again shortly.",codeOff:"Code removed.",thanksCode:"Thank you! Payment received. PayPal sends you the receipt; your tee ships as soon as it is printed. Your BIGFATTY code is registered: email tofflerdev@proton.me with your app idea (see the offer terms).",navBig:"★ BIGFATTY",bfDesc:"50% launch offer: a custom full-stack app developed by toffler.dev, R&D + full live deployment, ready in 40 days from the start, for €500 until 31 December 2027. From 1 January 2028 the standard price will be €1,000. Activated by buying at least one tee.",bfTerms:"Offer terms and conditions →",navVideo:"Video",navTee:"Tee",navCart:"Cart",price:"+ worldwide shipping",shipTbl:"Shipping table",edition:"Limited edition: 35 pieces in total",f1:"White tee, sizes S M L XL",f2:"Full-colour print on the front",f3:"Printed on demand, ready in about 24 hours",f4:"100% cotton, dense medium/high-quality fabric (unbranded blank)",size:"Size",add:"Add to cart",pick:"Pick a size.",added:"Added to cart ✓",
       chart:"Size chart",chartSoon:"Measurements coming soon: ask us if you are unsure about the size.",chartNote:"Classic unisex tee, measured laid flat: width under the arms and back length. Approximate, tolerance 2-4 cm. Unsure? Measure a tee you own and compare.",chest:"Width, flat (cm)",len:"Length (cm)",
       cartH:"Cart",cartEmpty:"Your cart is empty.",country:"Ship to",sub1:"Tees",ship1:"Shipping",total:"Total",remove:"remove",
       freeIT:function(n){return n>0?"Add "+n+" more tee"+(n>1?"s":"")+" for free shipping (from €100 in Italy).":"Free shipping!"},
@@ -240,7 +251,7 @@ select{font:inherit;border:2px solid var(--line);border-radius:14px;padding:9px 
       left:function(n){return n+" of 35 left"},
       loading:"Loading PayPal…",paypalFail:"Could not load PayPal. Please try again shortly.",thanks:"Thank you! Payment received. PayPal sends you the receipt; your tee ships as soon as it is printed.",
       pending:"Payment is being confirmed. Check PayPal: if you see no charge, try again.",
-      errors:{sold_out:"Sorry, the tees are sold out.",not_enough_left:"Fewer tees are left than in your cart. Lower the quantity.",too_many_holds:"Too many open attempts. Wait a few minutes.",country_not_served:"We do not ship to this country.",expired_or_sold_out:"Time ran out or the tees are gone. Please try again.",order_check_failed:"Your PayPal address does not match the country you chose. Pick the right country and try again.",declined:"Payment declined. Try another method.",closed:"Orders are closed.",bad_reply:"Unexpected reply from the server.",paypal_unavailable:"PayPal is not responding right now. Please try again shortly.",generic:"Something went wrong. Please try again."}}
+      errors:{bad_code:"Invalid code. Remove or fix it and try again.",code_expired:"This code has expired. Remove it and try again.",sold_out:"Sorry, the tees are sold out.",not_enough_left:"Fewer tees are left than in your cart. Lower the quantity.",too_many_holds:"Too many open attempts. Wait a few minutes.",country_not_served:"We do not ship to this country.",expired_or_sold_out:"Time ran out or the tees are gone. Please try again.",order_check_failed:"Your PayPal address does not match the country you chose. Pick the right country and try again.",declined:"Payment declined. Try another method.",closed:"Orders are closed.",bad_reply:"Unexpected reply from the server.",paypal_unavailable:"PayPal is not responding right now. Please try again shortly.",generic:"Something went wrong. Please try again."}}
   };
   var lang=(navigator.language||"it").slice(0,2)==="it"?"it":"en", cfg=null, cart=[], country="IT", sizeSel={}, sdk=null, busy=false;
   function $(i){return document.getElementById(i)}
@@ -323,19 +334,36 @@ select{font:inherit;border:2px solid var(--line);border-radius:14px;padding:9px 
     return sdk;
   }
   var mounted=false;
+  /* ---- BIGFATTY code box: validated server-side, recorded on the order, never changes the price ---- */
+  var promo=null,codeState=null;
+  function paintCode(){var m=$("codeMsg");m.className="note codemsg"+(codeState?" "+codeState.kind:"");m.textContent=codeState?T[lang][codeState.key]:""}
+  function applyCode(){
+    var v=$("promo").value.trim();
+    if(!v){var had=!!promo;promo=null;codeState=had?{kind:"",key:"codeOff"}:null;paintCode();return}
+    fetch("/api/merch-code",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code:v})})
+      .then(function(r){return r.json().catch(function(){return {error:"bad_reply"}})})
+      .then(function(j){
+        if(j&&j.ok){promo=j.code;$("promo").value=j.code;codeState={kind:"ok",key:"codeOk"}}
+        else{promo=null;codeState={kind:"bad",key:j&&j.error==="code_expired"?"codeExpired":"codeBad"}}
+        paintCode()})
+      .catch(function(){promo=null;codeState={kind:"bad",key:"codeNet"};paintCode()});
+  }
+  $("codeBtn").onclick=applyCode;
+  $("promo").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();applyCode()}});
+  $("promo").addEventListener("input",function(){if(promo&&$("promo").value.trim().toUpperCase()!==promo){promo=null;codeState=null;paintCode()}});
   function mountPayPal(){
     if(mounted||!cfg||!cfg.open)return;mounted=true;$("payNote").textContent=T[lang].loading;
     loadSdk().then(function(pp){
       $("payNote").textContent="";
       pp.Buttons({style:{shape:"pill",color:"gold",label:"pay"},
         createOrder:function(){
-          return fetch("/api/merch-order",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({items:cart,country:country})})
+          return fetch("/api/merch-order",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({items:cart,country:country,code:promo||undefined})})
             .then(function(r){return r.json().catch(function(){return {error:"bad_reply",reason:"HTTP "+r.status}}).then(function(j){if(!r.ok||!j.id)throw {code:j.error,detail:j.reason};return j.id})});
         },
         onApprove:function(d){
           return fetch("/api/merch-capture",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:d.orderID})})
             .then(function(r){return r.json().catch(function(){return {error:"bad_reply",reason:"HTTP "+r.status}}).then(function(j){
-              if(r.ok&&j.ok){cart=[];renderCart();banner("ok",T[lang].thanks);refresh();window.scrollTo({top:0,behavior:"smooth"})}
+              if(r.ok&&j.ok){var hadCode=!!promo;promo=null;$("promo").value="";codeState=null;paintCode();cart=[];renderCart();banner("ok",T[lang][hadCode?"thanksCode":"thanks"]);refresh();window.scrollTo({top:0,behavior:"smooth"})}
               else if(r.status===202){banner("warn",T[lang].pending)}
               else throw {code:j.error,detail:j.reason}})});
         },
@@ -344,11 +372,11 @@ select{font:inherit;border:2px solid var(--line);border-radius:14px;padding:9px 
       }).render("#pp-buttons");
     }).catch(function(e){mounted=false;if(window.console)console.error("PayPal SDK:",e);$("payNote").textContent=T[lang].paypalFail});
   }
-  function fail(code,detail){var m=(T[lang].errors[code]||T[lang].errors.generic)+(detail?" ["+detail+"]":"");$("payNote").textContent=m;banner("bad",m);refresh()}
+  function fail(code,detail){if(code==="bad_code"||code==="code_expired"){promo=null;codeState={kind:"bad",key:code==="code_expired"?"codeExpired":"codeBad"};paintCode()}var m=(T[lang].errors[code]||T[lang].errors.generic)+(detail?" ["+detail+"]":"");$("payNote").textContent=m;banner("bad",m);refresh()}
   function refresh(){return fetch("/api/merch-config",{cache:"no-store"}).then(function(r){return r.json()}).then(function(c){cfg=c;buildCountries();status();buildProducts();renderCart()}).catch(function(){})}
   function render(){
     document.documentElement.lang=lang;
-    document.querySelectorAll("[data-t]").forEach(function(e){e.textContent=T[lang][e.dataset.t]});
+    document.querySelectorAll("[data-t]").forEach(function(e){e.textContent=T[lang][e.dataset.t]});paintCode();
     $("lang").textContent=lang==="it"?"EN":"IT";
     buildProducts();buildCountries();status();renderCart();
   }

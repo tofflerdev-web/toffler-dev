@@ -7,11 +7,15 @@ import { onRequestPost as order } from "../../api/merch-order.js";
 import { onRequestPost as capture } from "../../api/merch-capture.js";
 import { onRequestPost as webhook } from "../../api/merch-webhook.js";
 import { onRequestGet as config } from "../../api/merch-config.js";
+import { onRequestPost as codeCheck } from "../../api/merch-code.js";
+import { onRequestGet as promoFeed } from "../../api/merch-promo-feed.js";
 
 // ---- D1-shaped wrapper over node:sqlite (real SQL, real atomicity) -------------------------------
-function d1() {
+function d1(legacy = false) {
   const db = new DatabaseSync(":memory:");
-  db.exec(readFileSync(new URL("../merch-schema.sql", import.meta.url), "utf8"));
+  let schema = readFileSync(new URL("../merch-schema.sql", import.meta.url), "utf8");
+  if (legacy) { assert.ok(schema.includes(",\n  promo_code       TEXT")); schema = schema.replace(",\n  promo_code       TEXT", ""); }   // the DB as it was before the migration
+  db.exec(schema);
   return { db, prepare(sql) { const st = db.prepare(sql); let args = []; const o = {
     bind(...a) { args = a; return o; },
     async run() { const r = st.run(...args); return { meta: { changes: Number(r.changes) } }; },
@@ -255,4 +259,68 @@ test("config: closed unless opened, exposes only counts, never the secret", asyn
   for (let i = 0; i < 7; i++) await M.reserve(env.MERCH_DB, "s" + i, val(cart(5)), "p" + i);
   b = await (await config({ env })).json();
   assert.deepEqual([b.open, b.soldOut], [false, true]);
+});
+
+// ---- BIGFATTY promo code -------------------------------------------------------------------------
+const FEED_TOKEN = "t".repeat(40);
+const feedReq = (auth) => new Request("https://toffler.dev/api/merch-promo-feed", { headers: auth ? { Authorization: auth } : {} });
+test("promo: rules (case-insensitive, strict letters, expires 31 Dec 2027 23:59 CET)", () => {
+  for (const ok of [undefined, null, ""]) assert.deepEqual(M.promoCheck(ok), { ok: true, code: null });
+  for (const ok of ["BIGFATTY", "bigfatty", " BiGfAtTy "]) assert.deepEqual(M.promoCheck(ok), { ok: true, code: "BIGFATTY" });
+  for (const bad of ["BIGFATTY2", "BIG FATTY", "bıgfatty", "ＢＩＧＦＡＴＴＹ", "X".repeat(41), 5, {}, ["BIGFATTY"], "'; DROP TABLE orders;--"])
+    assert.deepEqual(M.promoCheck(bad), { ok: false, error: "bad_code" }, String(bad));
+  assert.equal(M.promoCheck("BIGFATTY", Date.UTC(2027, 11, 31, 22, 59, 59, 999)).ok, true);       // 23:59:59 CET
+  assert.deepEqual(M.promoCheck("BIGFATTY", Date.UTC(2027, 11, 31, 23, 0, 0)), { ok: false, error: "code_expired" }); // 00:00 CET 1 Jan
+  assert.equal(M.promoCheck("BIGFATTY", Date.UTC(2026, 11, 14)).ok, true);
+});
+test("promo: an order with the code is recorded; the tee price does NOT change", async () => {
+  const st = { calls: [] }, off = fakePayPal(st), env = mkEnv();
+  try {
+    const [s, b] = await placeOrder(env, { ...cart(2), code: "bigfatty" });
+    assert.deepEqual([s, b.id], [200, "PPORDER123"]);
+    assert.equal(st.created.purchase_units[0].amount.value, "70.00");
+    assert.equal((await M.getByPaypalId(env.MERCH_DB, "PPORDER123")).promo_code, "BIGFATTY");
+  } finally { off(); }
+});
+test("promo: a bad or expired code is refused BEFORE any hold or PayPal call; no code = normal checkout", async () => {
+  const st = { calls: [] }, off = fakePayPal(st), env = mkEnv();
+  try {
+    const [s, b] = await placeOrder(env, { ...cart(1), code: "NOPE" });
+    assert.deepEqual([s, b.error], [400, "bad_code"]);
+    assert.equal(st.calls.length, 0); assert.equal((await M.stock(env.MERCH_DB)).remaining, 35);
+    const [s2] = await placeOrder(env, { ...cart(1), code: "" });
+    assert.equal(s2, 200); assert.equal((await M.getByPaypalId(env.MERCH_DB, "PPORDER123")).promo_code, null);
+  } finally { off(); }
+});
+test("promo: checkout WITHOUT a code still works on a database that has no promo_code column yet", async () => {
+  const st = { calls: [] }, off = fakePayPal(st), env = mkEnv({ MERCH_DB: d1(true) });
+  try { assert.equal((await placeOrder(env, cart(2)))[0], 200); } finally { off(); }
+});
+test("promo: /api/merch-code answers valid / invalid / cross-site / empty", async () => {
+  const call = (body, h) => codeCheck({ request: req("/api/merch-code", body, h) });
+  let r = await call({ code: "bigfatty" }); assert.deepEqual([r.status, (await r.json()).ok], [200, true]);
+  r = await call({ code: "nope" }); assert.deepEqual([r.status, (await r.json()).error], [400, "bad_code"]);
+  r = await call({ code: "  " }); assert.equal(r.status, 400);
+  r = await call("not json"); assert.equal(r.status, 400);
+  r = await call({ code: "bigfatty" }, { Origin: "https://evil.example" }); assert.equal(r.status, 403);
+});
+test("promo feed: closed without a token, 401 on a wrong/missing one, only PAID orders with a code on the right one", async () => {
+  const st = { calls: [], amount: "70.00" }, off = fakePayPal(st), env = mkEnv({ MERCH_FEED_TOKEN: FEED_TOKEN });
+  try {
+    await placeOrder(env, { ...cart(2), code: "BIGFATTY" });
+    await capture({ request: req("/api/merch-capture", { id: "PPORDER123" }), env });
+    const db = env.MERCH_DB.db, ins = (ref, status, code) => db.prepare("INSERT INTO orders (ref,status,qty,items,country,subtotal_cents,shipping_cents,total_cents,created_at,expires_at,promo_code,paid_at) VALUES (?,?,1,'[]','IT',3000,1000,4000,1,2,?,5)").run(ref, status, code);
+    ins("paid-nocode", "paid", null); ins("reserved-code", "reserved", "BIGFATTY"); ins("refunded-code", "refunded", "BIGFATTY");
+    assert.equal((await promoFeed({ request: feedReq("Bearer " + FEED_TOKEN), env: mkEnv() })).status, 503);          // not configured
+    for (const weak of ["", "short", "x".repeat(31)]) assert.equal((await promoFeed({ request: feedReq("Bearer " + weak), env: mkEnv({ MERCH_FEED_TOKEN: weak }) })).status, 503, "weak token must not open the feed");
+    for (const bad of [null, "Bearer " + "x".repeat(40), "Bearer " + FEED_TOKEN + "x", FEED_TOKEN, "bearer " + FEED_TOKEN, "Bearer "])
+      assert.equal((await promoFeed({ request: feedReq(bad), env })).status, 401, String(bad));
+    const r = await promoFeed({ request: feedReq("Bearer " + FEED_TOKEN), env });
+    assert.equal(r.status, 200); assert.equal(r.headers.get("Cache-Control"), "no-store");
+    const b = await r.json();
+    assert.equal(b.orders.length, 1);
+    const o = b.orders[0];
+    assert.deepEqual([o.code, o.total, o.qty, o.email, o.paypalOrderId, o.captureId], ["BIGFATTY", "70.00", 2, "m@x.it", "PPORDER123", "CAP1"]);
+    assert.equal(o.ship.name, "Mario Rossi");
+  } finally { off(); }
 });

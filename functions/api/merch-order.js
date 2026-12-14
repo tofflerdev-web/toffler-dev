@@ -1,5 +1,5 @@
 // POST /api/merch-order - validate the cart, hold the pieces (atomic), create the PayPal order. Returns { id }.
-import { ppError, ppReason, validateCart, reserve, setStatus, ipHash, sameOrigin, configured, accessToken, pp, orderBody, json } from "../_lib/merch.js";
+import { ppError, ppReason, validateCart, promoCheck, reserve, setStatus, ipHash, sameOrigin, configured, accessToken, pp, orderBody, json } from "../_lib/merch.js";
 
 export async function onRequestPost({ request, env }) {
   if (!configured(env)) return json({ error: "closed" }, 423);
@@ -10,8 +10,11 @@ export async function onRequestPost({ request, env }) {
   const cart = validateCart(body);
   if (!cart.ok) return json({ error: cart.error }, 400);
 
+  const promo = promoCheck(body.code);   // optional BIGFATTY code: recorded on the order, never changes the price
+  if (!promo.ok) return json({ error: promo.error }, 400);
+
   const ref = crypto.randomUUID();
-  const held = await reserve(env.MERCH_DB, ref, cart, await ipHash(request));
+  const held = await reserve(env.MERCH_DB, ref, cart, await ipHash(request), Date.now(), promo.code);
   if (!held.ok) return json({ error: held.error, remaining: held.remaining ?? 0 }, 409);
 
   try {
