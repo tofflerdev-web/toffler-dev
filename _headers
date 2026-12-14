@@ -36,3 +36,8 @@
 /merch/pay-return
   Cache-Control: no-store
   X-Robots-Tag: noindex, nofollow
+
+# BIGFATTY terms: legal text must never be served stale (same lesson as the skin-demo terms, 12-07).
+# Rollback: delete this block (or git revert).
+/merch/bigfatty-terms.html
+  Cache-Control: no-cache

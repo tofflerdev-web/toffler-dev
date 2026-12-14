@@ -109,6 +109,15 @@ select{font:inherit;border:2px solid var(--line);border-radius:14px;padding:9px 
 @media (hover:none){.vbar{opacity:1}}
 @media (prefers-reduced-motion:reduce){.vbox{animation:none}.vspark{animation:none}}
 @supports not (background:conic-gradient(from 0deg,red,blue)){.vbox{background:linear-gradient(120deg,#ff6b6b,#ffd23f,#3ddc97,#4d96ff,#ff6fb5)}}
+.bigfatty{position:relative;display:flex;align-items:center;gap:18px;margin:-8px 0 36px;padding:20px 22px;border-radius:26px;background:linear-gradient(135deg,var(--butter),var(--peach-soft) 55%,var(--lilac-soft));border:2px dashed #e9b86a;box-shadow:var(--shadow);scroll-margin-top:72px}
+.bigfatty .bf-star{flex:0 0 auto;font-size:clamp(56px,14vw,92px);line-height:1;color:#ffb300;text-shadow:0 3px 0 #fff,0 6px 14px rgba(244,169,143,.55);animation:bfpop 3.2s ease-in-out infinite}
+@keyframes bfpop{0%,100%{transform:rotate(-6deg) scale(1)}50%{transform:rotate(6deg) scale(1.1)}}
+.bigfatty .bf-code{font-weight:900;font-size:clamp(24px,6vw,36px);letter-spacing:.02em;line-height:1.1}
+.bigfatty .bf-off{display:inline-block;margin-left:8px;background:#fff;border-radius:999px;padding:2px 14px;font-weight:900;font-size:clamp(20px,5vw,30px);color:#d2552f}
+.bigfatty p{margin-top:6px;color:var(--text)}
+.bigfatty a{font-weight:800;color:var(--blue)}
+@media (prefers-reduced-motion:reduce){.bigfatty .bf-star{animation:none}}
+@media(max-width:480px){.bigfatty{flex-direction:column;text-align:center}}
 .hide{display:none!important}
 
 </style>
@@ -165,6 +174,26 @@ select{font:inherit;border:2px solid var(--line);border-radius:14px;padding:9px 
       <p class="note" id="payNote" role="status"></p>
     </div>
   </section>
+
+  <section class="vbox" id="v-3" data-v aria-label="BIGFATTY video">
+    <span class="vspark s1" aria-hidden="true">&#10024;</span><span class="vspark s2" aria-hidden="true">&#9733;</span><span class="vspark s3" aria-hidden="true">&#9825;</span><span class="vspark s4" aria-hidden="true">&#10024;</span>
+    <div class="vin">
+      <video src="video/toffler_promo3.mp4" poster="video/toffler_promo3_poster.jpg" muted loop playsinline preload="metadata" disablepictureinpicture></video>
+      <div class="vbar">
+        <button type="button" class="b-play"></button>
+        <button type="button" class="b-snd"></button>
+        <button type="button" class="b-fs"></button>
+      </div>
+    </div>
+  </section>
+  <aside class="bigfatty" id="bigfatty" aria-labelledby="bf-h">
+    <span class="bf-star" aria-hidden="true">&#9733;</span>
+    <div>
+      <div class="bf-code" id="bf-h">BIGFATTY <span class="bf-off">50%</span></div>
+      <p data-t="bfDesc"></p>
+      <p><a href="/merch/bigfatty-terms.html" data-t="bfTerms"></a></p>
+    </div>
+  </aside>
 </main>
 <footer class="wrap"><span data-t="foot"></span> <a href="/privacy">privacy</a></footer>
 <script>
@@ -187,7 +216,7 @@ select{font:inherit;border:2px solid var(--line);border-radius:14px;padding:9px 
   ];
   var T={
     it:{title:"Chibi tee run · edizione limitata",sub:"Solo 35 magliette in tutto, su tutti i design e le taglie. Finite quelle, questa serie chiude. Ogni maglietta aiuta a pagare gli strumenti AI con cui costruiamo siti e progetti per le attività locali.",
-      vPlay:"▶ Play",vPause:"❚❚ Pausa",vOn:"♪ Musica ON",vOff:"♪ Musica OFF",vFull:"⛶ Schermo intero",vAria:"Video promozionale",navVideo:"Video",navTee:"Maglia",navCart:"Carrello",price:"+ spedizione in tutto il mondo",shipTbl:"Tabella spedizioni",edition:"Edizione limitata: 35 pezzi in tutto",f1:"T-shirt bianca, taglie S M L XL",f2:"Stampa a colori sul davanti",f3:"Stampata su ordinazione, pronta in circa 24 ore",f4:"100% cotone, tessuto denso di qualità medio-alta (base senza marchio)",size:"Taglia",add:"Aggiungi al carrello",pick:"Scegli una taglia.",added:"Aggiunta al carrello ✓",
+      vPlay:"▶ Play",vPause:"❚❚ Pausa",vOn:"♪ Musica ON",vOff:"♪ Musica OFF",vFull:"⛶ Schermo intero",vAria:"Video promozionale",navBig:"★ BIGFATTY",bfDesc:"Offerta di lancio al 50%: un'app full-stack su misura sviluppata da toffler.dev, R&S + messa online completa, pronta in 40 giorni dall\'avvio, a €500 fino al 31 dicembre 2027. Dal 1° gennaio 2028 il prezzo standard sarà €1.000. Si attiva con l\'acquisto di almeno una maglia.",bfTerms:"Termini e condizioni dell'offerta →",navVideo:"Video",navTee:"Maglia",navCart:"Carrello",price:"+ spedizione in tutto il mondo",shipTbl:"Tabella spedizioni",edition:"Edizione limitata: 35 pezzi in tutto",f1:"T-shirt bianca, taglie S M L XL",f2:"Stampa a colori sul davanti",f3:"Stampata su ordinazione, pronta in circa 24 ore",f4:"100% cotone, tessuto denso di qualità medio-alta (base senza marchio)",size:"Taglia",add:"Aggiungi al carrello",pick:"Scegli una taglia.",added:"Aggiunta al carrello ✓",
       chart:"Tabella taglie",chartSoon:"Misure in arrivo: scrivici se hai dubbi sulla taglia.",chartNote:"Maglietta unisex classica, misurata distesa: larghezza sotto le ascelle e lunghezza dietro. Misure indicative, tolleranza 2-4 cm. Dubbi? Misura una tua maglia e confronta.",chest:"Larghezza (cm)",len:"Lunghezza (cm)",
       cartH:"Carrello",cartEmpty:"Il carrello è vuoto.",country:"Paese di spedizione",sub1:"Maglie",ship1:"Spedizione",total:"Totale",remove:"rimuovi",
       freeIT:function(n){return n>0?"Aggiungi "+n+" maglia"+(n>1?"e":"")+" per la spedizione gratuita (da €100 in Italia).":"Spedizione gratuita!"},
@@ -200,7 +229,7 @@ select{font:inherit;border:2px solid var(--line);border-radius:14px;padding:9px 
       pending:"Pagamento in conferma. Controlla PayPal: se non vedi addebiti, riprova.",
       errors:{sold_out:"Spiacenti, le magliette sono finite.",not_enough_left:"Ne restano meno di quante ne hai nel carrello. Riduci la quantità.",too_many_holds:"Troppi tentativi aperti. Aspetta qualche minuto.",country_not_served:"Non spediamo in questo paese.",expired_or_sold_out:"Il tempo è scaduto o le magliette sono finite. Riprova.",order_check_failed:"L'indirizzo PayPal non coincide con il paese scelto. Scegli il paese giusto e riprova.",declined:"Pagamento rifiutato. Riprova con un altro metodo.",closed:"Gli ordini sono chiusi.",bad_reply:"Risposta inattesa dal server.",paypal_unavailable:"PayPal non risponde in questo momento. Riprova tra poco.",generic:"Qualcosa non va. Riprova."}},
     en:{title:"Chibi tee run · limited edition",sub:"Only 35 tees in total, across every design and size. When they are gone, this run closes. Each tee helps pay for the AI tools we use to build websites and projects for local businesses.",
-      vPlay:"▶ Play",vPause:"❚❚ Pause",vOn:"♪ Music ON",vOff:"♪ Music OFF",vFull:"⛶ Full screen",vAria:"Promo video",navVideo:"Video",navTee:"Tee",navCart:"Cart",price:"+ worldwide shipping",shipTbl:"Shipping table",edition:"Limited edition: 35 pieces in total",f1:"White tee, sizes S M L XL",f2:"Full-colour print on the front",f3:"Printed on demand, ready in about 24 hours",f4:"100% cotton, dense medium/high-quality fabric (unbranded blank)",size:"Size",add:"Add to cart",pick:"Pick a size.",added:"Added to cart ✓",
+      vPlay:"▶ Play",vPause:"❚❚ Pause",vOn:"♪ Music ON",vOff:"♪ Music OFF",vFull:"⛶ Full screen",vAria:"Promo video",navBig:"★ BIGFATTY",bfDesc:"50% launch offer: a custom full-stack app developed by toffler.dev, R&D + full live deployment, ready in 40 days from the start, for €500 until 31 December 2027. From 1 January 2028 the standard price will be €1,000. Activated by buying at least one tee.",bfTerms:"Offer terms and conditions →",navVideo:"Video",navTee:"Tee",navCart:"Cart",price:"+ worldwide shipping",shipTbl:"Shipping table",edition:"Limited edition: 35 pieces in total",f1:"White tee, sizes S M L XL",f2:"Full-colour print on the front",f3:"Printed on demand, ready in about 24 hours",f4:"100% cotton, dense medium/high-quality fabric (unbranded blank)",size:"Size",add:"Add to cart",pick:"Pick a size.",added:"Added to cart ✓",
       chart:"Size chart",chartSoon:"Measurements coming soon: ask us if you are unsure about the size.",chartNote:"Classic unisex tee, measured laid flat: width under the arms and back length. Approximate, tolerance 2-4 cm. Unsure? Measure a tee you own and compare.",chest:"Width, flat (cm)",len:"Length (cm)",
       cartH:"Cart",cartEmpty:"Your cart is empty.",country:"Ship to",sub1:"Tees",ship1:"Shipping",total:"Total",remove:"remove",
       freeIT:function(n){return n>0?"Add "+n+" more tee"+(n>1?"s":"")+" for free shipping (from €100 in Italy).":"Free shipping!"},
@@ -356,11 +385,11 @@ select{font:inherit;border:2px solid var(--line);border-radius:14px;padding:9px 
     return st;
   });
   function vidUI(){boxes.forEach(function(b){b.ui()})}
-  var NAV=[["v-1","vid"],["p-ricebowl","#1"],["p-maid","#2"],["v-2","vid"],["p-cheer","#3"],["p-noodle","#4"],["p-logo","#5"],["cart","cart"]];
+  var NAV=[["v-1","vid"],["p-ricebowl","#1"],["p-maid","#2"],["v-2","vid"],["p-cheer","#3"],["p-noodle","#4"],["p-logo","#5"],["cart","cart"],["v-3","bf"]];
   function buildNav(){
     var nav=$("qnav");nav.textContent="";
     NAV.forEach(function(n){
-      var a=el("a",null,n[1]==="vid"?T[lang].navVideo+(n[0]==="v-1"?" 1":" 2"):n[1]==="cart"?T[lang].navCart:T[lang].navTee+" "+n[1]);
+      var a=el("a",null,n[1]==="bf"?T[lang].navBig:n[1]==="vid"?T[lang].navVideo+(n[0]==="v-1"?" 1":" 2"):n[1]==="cart"?T[lang].navCart:T[lang].navTee+" "+n[1]);
       a.href="#"+n[0];a.dataset.t=n[0];
       a.onclick=function(e){var t=document.getElementById(n[0]);if(t){e.preventDefault();t.scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"})}};
       nav.appendChild(a)});
