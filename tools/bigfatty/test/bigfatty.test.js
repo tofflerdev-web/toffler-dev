@@ -56,8 +56,13 @@ test("terms: links resolve to files in the repo",()=>{
   for(const h of ["/merch/","/privacy.html","/privacy-en.html"]){const f=h.endsWith("/")?h+"index.html":h;assert.ok(fs.existsSync(path.join(root,f)),f)}
   assert.match(sitemap,/merch\/bigfatty-terms\.html/);
 });
-test("DEPLOY GATE: no unfilled seller placeholders in the terms",()=>{
-  assert.doesNotMatch(terms,/\[(LEGAL NAME|PARTITA IVA|ADDRESS)\]/,"fill the seller identity before deploying");
+test("DEPLOY GATE: no unfilled placeholders; seller identity is disclosed privately before payment",()=>{
+  assert.doesNotMatch(terms,/\[[A-Z ]{4,}\]/,"unfilled placeholder");
+  assert.match(it,/in privato[\s\S]*prima di qualsiasi pagamento/);assert.match(en,/privately[\s\S]*before any payment/);
+});
+test("shipping page defines every CSS variable it uses (:root fix)",()=>{
+  const s=rd("merch/shipping.html"),root=(s.match(/:root\{([^}]*)\}/)||[])[1]||"";
+  for(const v of new Set([...s.matchAll(/var\(--([a-z-]+)/g)].map(m=>m[1]))) assert.match(root,new RegExp("--"+v+":"),v);
 });
 test("no secrets or stray tokens",()=>{
   assert.doesNotMatch(terms+shop,/sk-ant-|BEGIN [A-Z ]*PRIVATE KEY|ghp_[A-Za-z0-9]{20}/);
