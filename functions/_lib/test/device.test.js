@@ -517,3 +517,20 @@ test("the feed reply stays small enough for the Core2's 16 KB reply buffer", asy
   const r = await feed({ request: get("/api/shop-feed"), env: mkEnv() });
   assert.ok((await r.text()).length < 12000);
 });
+
+// ---- the web-only BIGFATTY offer must never reach the Core2 ---------------------------------------------------------------
+test("the Core2 is full price: a BIGFATTY code sent to device-order is ignored, never recorded, and the price never moves", async () => {
+  const st = {}, off = fakePayPal(st), env = mkEnv();
+  try {
+    const [s, b] = await order(env, { ...cart(2), code: "BIGFATTY", promo: "BIGFATTY", promoCode: "BIGFATTY", discount: 50, ref: MYREF });
+    assert.equal(s, 200);
+    assert.equal(b.subtotal, 6000, "2 tees at EUR 30.00, no discount");
+    assert.equal(rowOf(env, MYREF).promo_code ?? null, null, "the code is not recorded on a Core2 order");
+    assert.equal(b.total, b.subtotal + b.shipping, "the total is exactly list price + shipping");
+    assert.equal(st.created.purchase_units[0].amount.value, M.euro(6000 + b.shipping), "PayPal is asked for list price + shipping, nothing off");
+    const f = await (await feed({ request: get("/api/shop-feed"), env })).json();
+    assert.equal(f.priceCents, 3000, "the Core2 feed price is the list price");
+    assert.deepEqual(f.videos.map((v) => v.id), ["promo1", "promo2"], "the Core2 lists only its own two clips (the web's BIGFATTY video is not on the Core2)");
+    assert.ok(!JSON.stringify(f).toLowerCase().includes("bigfatty"));
+  } finally { off(); }
+});
