@@ -103,6 +103,7 @@ test("device-order: kill switch, bad cart, server prices; returns the PayPal pay
     assert.match(row.ip_hash, /^dev:[0-9a-f]{16}$/);      // device hold key, not the web IP hash
     assert.equal(row.status, "reserved");
     assert.equal(b.expiresAt, row.expires_at);
+    assert.ok(b.ttlSec > 1100 && b.ttlSec <= 1200, "the Core2 has no wall clock: it needs seconds-to-live for its countdown, got " + b.ttlSec);
   } finally { off(); }
 });
 

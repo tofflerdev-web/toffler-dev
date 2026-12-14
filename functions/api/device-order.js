@@ -35,7 +35,7 @@ export async function onRequestPost({ request, env }) {
     if (!href) throw ppError("no_approval_link", "");
     await env.MERCH_DB.prepare("UPDATE orders SET paypal_order_id=? WHERE ref=?").bind(r.data.id, ref).run();
     const row = await getByRef(env.MERCH_DB, ref);
-    return json({ ref, approveUrl: href, qty: cart.qty, subtotal: cart.subtotal, shipping: cart.shipping, total: cart.total, expiresAt: row.expires_at, ...(pickup ? { pickup: true } : {}) });
+    return json({ ref, approveUrl: href, qty: cart.qty, subtotal: cart.subtotal, shipping: cart.shipping, total: cart.total, expiresAt: row.expires_at, ttlSec: Math.max(0, Math.floor((row.expires_at - Date.now()) / 1000)), ...(pickup ? { pickup: true } : {}) });
   } catch (e) {
     await setStatus(env.MERCH_DB, ref, "released");
     const reason = ppReason(e);

@@ -5,7 +5,7 @@ is untouched; `merch-capture.js` is now a thin wrapper around `functions/_lib/ca
 | Endpoint | Auth | What |
 |---|---|---|
 | `GET  /api/shop-feed` | public | designs + device JPEG urls (sha256), price, shipping rules + countries, live stock |
-| `POST /api/device-order` `{items:[{design,size,qty}],country}` or `{items,pickup:true}` | `X-Device-Token` | validates + holds pieces (own per-device limit of 3), creates the PayPal order, returns `{ref, approveUrl, qty, subtotal, shipping, total, expiresAt}` - `approveUrl` is PayPal's `payer-action` link, shown as a QR |
+| `POST /api/device-order` `{items:[{design,size,qty}],country}` or `{items,pickup:true}` | `X-Device-Token` | validates + holds pieces (own per-device limit of 3), creates the PayPal order, returns `{ref, approveUrl, qty, subtotal, shipping, total, expiresAt, ttlSec}` (`ttlSec` = seconds the hold lives: the Core2 has no wall clock) - `approveUrl` is PayPal's `payer-action` link, shown as a QR |
 | `GET  /api/device-status?ref=<uuid>[&settle=1]` | `X-Device-Token` | `{state}`: waiting / confirming / paid / expired / refunded / unknown. `settle=1` also settles a buyer who approved but never came back (it captures ONLY an APPROVED order) |
 | `POST /api/device-cancel` `{ref}` | token OR same-origin | reserved -> released only; never touches paid/capturing |
 | `POST /api/merch-return` `{ref}` | same-origin | used by `/merch/pay-return` (merch/pay-return.html; Cloudflare 308-redirects the .html form, so the return URL and the header rule use the extensionless path) (the page PayPal sends the buyer back to) |
