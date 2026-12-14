@@ -12,6 +12,9 @@ export const CAP = 35;
 export const PRICE_CENTS = 3000;
 export const SIZES = ["S", "M", "L", "XL"];
 export const DESIGNS = { ricebowl: "Rice Bowl Tee #1", maid: "Maid Tee #2", cheer: "Cheer Tee #3", noodle: "Noodle Cup Tee #4", logo: "Toffler Logo Tee #5" };
+// In-person sale (Core2 POS): the seller hands the tee over, so no shipping and no address from PayPal.
+// "XX" is not an ISO country and not in WORLD, so validateCart() (the web checkout) can never produce it.
+export const PICKUP = "XX";
 export const MAX_QTY_PER_ORDER = 10;
 export const RESERVE_MINUTES = 20;
 export const MAX_ACTIVE_PER_IP = 3;
@@ -161,7 +164,9 @@ export async function accessToken(env) {
   return (await r.json()).access_token;
 }
 
-export function orderBody(ref, cart) {
+const WEB_URLS = { return: "https://toffler.dev/merch/", cancel: "https://toffler.dev/merch/" };
+// urls: where PayPal sends the buyer after approving / cancelling. Default = the web shop page (unchanged behaviour).
+export function orderBody(ref, cart, urls = WEB_URLS) {
   const v = (c) => ({ currency_code: "EUR", value: euro(c) });
   return {
     intent: "CAPTURE",
@@ -171,7 +176,7 @@ export function orderBody(ref, cart) {
       amount: { currency_code: "EUR", value: euro(cart.total), breakdown: { item_total: v(cart.subtotal), shipping: v(cart.shipping) } },
       items: cart.items.map((i) => ({ name: `${DESIGNS[i.design]} - ${i.size}`, sku: `${i.design}-${i.size}`, unit_amount: v(PRICE_CENTS), quantity: String(i.qty), category: "PHYSICAL_GOODS" })),
     }],
-    payment_source: { paypal: { experience_context: { shipping_preference: "GET_FROM_FILE", user_action: "PAY_NOW", brand_name: "toffler.dev", return_url: "https://toffler.dev/merch/", cancel_url: "https://toffler.dev/merch/" } } },
+    payment_source: { paypal: { experience_context: { shipping_preference: cart.country === PICKUP ? "NO_SHIPPING" : "GET_FROM_FILE", user_action: "PAY_NOW", brand_name: "toffler.dev", return_url: urls.return, cancel_url: urls.cancel } } },
   };
 }
 
@@ -182,6 +187,7 @@ export function checkApproved(order, row) {
   if (order.status !== "APPROVED") return "not_approved";
   if (u.custom_id !== row.ref) return "ref_mismatch";
   if (u.amount?.currency_code !== "EUR" || u.amount?.value !== euro(row.total_cents)) return "amount_mismatch";
+  if (row.country === PICKUP) return null;          // hand-delivered: the amount check above is the whole check
   const c = u.shipping?.address?.country_code;
   if (!c) return "no_address";
   if (c.toUpperCase() !== row.country) return "country_mismatch";

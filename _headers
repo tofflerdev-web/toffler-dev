@@ -30,3 +30,9 @@
 /merch/*
   ! Cross-Origin-Opener-Policy
   Cross-Origin-Opener-Policy: same-origin-allow-popups
+
+# Core2 POS return page: never cached, never indexed (the buyer lands here with an order ref in the URL).
+# Rollback: delete this block (or git revert).
+/merch/pay-return
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow

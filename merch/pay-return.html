@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>toffler.dev - pagamento / payment</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#fffaf5">
+<style>
+:root{--bg:#fffaf5;--panel:#fff;--line:#f1e4dc;--text:#3d3440;--dim:#7a6e80;--peach:#f4a98f;--mint:#5fbf9f;--rose:#e0707f}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:ui-rounded,"SF Pro Rounded","Nunito","Quicksand","Segoe UI",system-ui,sans-serif;color:var(--text);background:var(--bg);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:26px;box-shadow:0 10px 30px rgba(120,80,60,.08);padding:30px 24px;max-width:420px;width:100%;text-align:center}
+.brand{font-weight:800;font-size:18px;margin-bottom:14px}.brand span{color:var(--peach)}
+.icon{font-size:54px;line-height:1;margin-bottom:10px}
+h1{font-size:24px;margin-bottom:8px}
+p{color:var(--dim);margin-top:8px}
+a.btn{display:inline-block;margin-top:18px;background:var(--peach);color:#fff;font-weight:800;text-decoration:none;padding:12px 22px;border-radius:999px}
+.ok h1{color:var(--mint)}.bad h1{color:var(--rose)}
+</style>
+</head>
+<body>
+<main class="card" id="card" aria-live="polite">
+  <div class="brand">toffler<span>.dev</span></div>
+  <div class="icon" id="ic">…</div>
+  <h1 id="h"></h1>
+  <p id="p"></p>
+  <a class="btn" id="a" href="/merch/" hidden>toffler.dev</a>
+</main>
+<script>
+(function(){
+  "use strict";
+  var it=/^it/i.test(navigator.language||"it");
+  var T={
+    wait:{h:it?"Conferma in corso…":"Confirming…",p:it?"Non chiudere questa pagina.":"Please keep this page open."},
+    paid:{h:it?"Pagamento ricevuto!":"Payment received!",p:it?"Grazie! Riceverai la conferma da PayPal. Puoi chiudere la pagina.":"Thank you! PayPal will send you the receipt. You can close this page.",c:"ok",i:"♥"},
+    cancel:{h:it?"Pagamento annullato":"Payment cancelled",p:it?"Nessun addebito. I pezzi sono stati rilasciati.":"You were not charged. The pieces were released.",c:"bad",i:"✕"},
+    expired:{h:it?"Ordine scaduto":"Order expired",p:it?"Il tempo e' scaduto, nessun addebito. Chiedi al venditore di ripetere l'ordine.":"Time ran out, you were not charged. Ask the seller to start the order again.",c:"bad",i:"⌛"},
+    country:{h:it?"Indirizzo diverso dal paese scelto":"Address differs from the chosen country",p:it?"L'indirizzo del tuo conto PayPal e' in un paese diverso da quello scelto sul dispositivo. Nessun addebito: chiedi al venditore di rifare l'ordine con il paese giusto.":"Your PayPal address is in a different country than the one chosen on the device. You were not charged: ask the seller to redo the order with the right country.",c:"bad",i:"⚠"},
+    declined:{h:it?"Pagamento rifiutato":"Payment declined",p:it?"PayPal ha rifiutato il pagamento. Nessun addebito. Riprova con un altro metodo dal link PayPal.":"PayPal declined the payment. You were not charged. Try another funding source from the PayPal link.",c:"bad",i:"✕"},
+    fail:{h:it?"Non siamo riusciti a completare":"We could not complete it",p:it?"Se PayPal ti ha addebitato, scrivici: lo sistemiamo subito.":"If PayPal charged you, please contact us and we will fix it right away.",c:"bad",i:"?"}
+  };
+  var q=new URLSearchParams(location.search), ref=q.get("ref")||"";
+  var card=document.getElementById("card");
+  function show(k){var t=T[k];document.getElementById("h").textContent=t.h;document.getElementById("p").textContent=t.p;
+    document.getElementById("ic").textContent=t.i||"…";card.className="card "+(t.c||"");
+    if(t.c){var a=document.getElementById("a");a.hidden=false;}}
+  function post(url,body){return fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),cache:"no-store"}).then(function(r){return r.json().catch(function(){return {}});});}
+  if(!/^[0-9a-f-]{36}$/.test(ref)){show("fail");return;}
+  if(q.get("cancel")==="1"){post("/api/device-cancel",{ref:ref}).then(function(){show("cancel");},function(){show("cancel");});return;}
+  show("wait");
+  var tries=0;
+  (function go(){
+    post("/api/merch-return",{ref:ref}).then(function(r){
+      if(r.state==="paid"){show("paid");return;}
+      if(r.state==="refunded"){show("fail");return;}
+      if(r.declined){show("declined");return;}
+      if(r.why==="country_mismatch"||r.why==="no_address"){show("country");return;}
+      if(r.state==="expired"||r.state==="unknown"){show(r.state==="unknown"?"fail":"expired");return;}
+      if(++tries<12){setTimeout(go,2500);return;}   // confirming / waiting: keep asking for 30 s
+      show("fail");
+    },function(){if(++tries<12){setTimeout(go,2500);}else{show("fail");}});
+  })();
+})();
+</script>
+</body>
+</html>
