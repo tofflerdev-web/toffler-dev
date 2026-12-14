@@ -5,7 +5,7 @@ is untouched; `merch-capture.js` is now a thin wrapper around `functions/_lib/ca
 | Endpoint | Auth | What |
 |---|---|---|
 | `GET  /api/shop-feed` | public | designs + device JPEG urls (sha256), price, shipping rules + countries, live stock |
-| `POST /api/device-order` `{items:[{design,size,qty}],country}` | `X-Device-Token` | validates + holds pieces (own per-device limit of 3), creates the PayPal order, returns `{ref, approveUrl, qty, subtotal, shipping, total, expiresAt}` - `approveUrl` is PayPal's `payer-action` link, shown as a QR |
+| `POST /api/device-order` `{items:[{design,size,qty}],country}` or `{items,pickup:true}` | `X-Device-Token` | validates + holds pieces (own per-device limit of 3), creates the PayPal order, returns `{ref, approveUrl, qty, subtotal, shipping, total, expiresAt}` - `approveUrl` is PayPal's `payer-action` link, shown as a QR |
 | `GET  /api/device-status?ref=<uuid>[&settle=1]` | `X-Device-Token` | `{state}`: waiting / confirming / paid / expired / refunded / unknown. `settle=1` also settles a buyer who approved but never came back (it captures ONLY an APPROVED order) |
 | `POST /api/device-cancel` `{ref}` | token OR same-origin | reserved -> released only; never touches paid/capturing |
 | `POST /api/merch-return` `{ref}` | same-origin | used by `/merch/pay-return` (merch/pay-return.html; Cloudflare 308-redirects the .html form, so the return URL and the header rule use the extensionless path) (the page PayPal sends the buyer back to) |
@@ -22,11 +22,14 @@ Rotate: set a new secret value, `putcfg` the new card file. Revoke at once: dele
 Assets: `python3 tools/core2/build_assets.py` rebuilds `merch/core2/img/*.jpg` (baseline JPEG, mock 178x200, print 180x180) + `functions/_lib/core2-assets.js`.
 Adding a design = add it to `DESIGNS` (merch.js), `PRODUCTS` (merch/index.html) and `DESIGNS` in build_assets.py; the drift test fails until all agree.
 
-Tests: `node --test functions/_lib/test/merch.test.js functions/_lib/test/device.test.js` (39). Mutation-checked 2026-12-14 with `tools/core2/mutation_check.py`: 24 mutants (auth, cancel, settle, capture amount/status/claim, the settle race, leaks), 24 killed.
+Tests: `node --test functions/_lib/test/merch.test.js functions/_lib/test/device.test.js` (44). Mutation-checked with `tools/core2/mutation_check.py`: 30 mutants (auth, cancel, settle, capture amount/status/claim, the settle race, pickup, leaks).
 
 ## Rollback
 Not yet deployed. Before any deploy, note the current production deployment id; rollback = `npx wrangler rollback <id>` (or revert the merge commit
 with `git -C <repo> revert -m 1 <sha>`). The new endpoints are additive, so removing them cannot affect the web shop.
+
+### In-person sales (pickup, 2026-12-14, operator decision: no shipping)
+`pickup:true` = the seller hands the tee over: shipping 0, `shipping_preference NO_SHIPPING`, no address check, the client's country is ignored. The order row stores country `XX` (= hand delivery; the web checkout can never produce it). Amount, EUR, the 35 cap and the exact-capture checks are unchanged. The buyer's name/e-mail still come from PayPal's payer data so the seller knows who to give it to. Trade-off to know: PayPal Seller Protection needs a shipping address, so a no-address sale is not covered by it.
 
 ## Device contract (what the Core2 firmware MUST do)
 - Poll `device-status` every ~2 s; add `&settle=1` on every 5th poll. A phone that approved but never came back is settled by that poll.

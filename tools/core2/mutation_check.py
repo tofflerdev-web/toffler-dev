@@ -29,6 +29,12 @@ M = [  # (file, old, new, name)
  ("functions/api/shop-feed.js", "    designs: Object.entries(DESIGNS)", "    clientId: env.PAYPAL_CLIENT_ID,\n    designs: Object.entries(DESIGNS)", "feed leaks the PayPal client id"),
  ("functions/_lib/merch.js", "return_url: urls.return", "return_url: urls.cancel", "orderBody return url"),
  ("functions/_lib/merch.js", 'const WEB_URLS = { return: "https://toffler.dev/merch/"', 'const WEB_URLS = { return: "https://toffler.dev/merch/x"', "web default return url changed"),
+ ("functions/api/device-order.js", "cart = { ...cart, country: PICKUP, shipping: 0, total: cart.subtotal };", "cart = { ...cart, country: PICKUP };", "pickup still charges shipping"),
+ ("functions/api/device-order.js", "pickup ? { ...body, country: \"IT\" } : body", "body", "pickup trusts the client's country"),
+ ("functions/_lib/merch.js", 'cart.country === PICKUP ? "NO_SHIPPING" : "GET_FROM_FILE"', '"GET_FROM_FILE"', "pickup asks PayPal for an address"),
+ ("functions/_lib/merch.js", "if (row.country === PICKUP) return null;", "", "pickup address check not skipped"),
+ ("functions/_lib/merch.js", "if (row.country === PICKUP) return null;", "if (row.country === PICKUP || true) return null;", "EVERY order skips the address/country check"),
+ ("functions/_lib/merch.js", 'export const PICKUP = "XX";', 'export const PICKUP = "IT";', "pickup marker collides with a real country"),
 ]
 def run():
     return subprocess.run(["node", "--test", *TESTS], capture_output=True, text=True, timeout=180).returncode

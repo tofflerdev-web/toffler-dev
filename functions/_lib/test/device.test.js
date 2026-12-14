@@ -46,11 +46,11 @@ function fakePayPal(st) {
     if (u.endsWith("/capture")) {
       const u0 = st.created.purchase_units[0];
       const amt = st.captureAmount ? { currency_code: "EUR", value: st.captureAmount } : u0.amount;
-      return J({ payer: { email_address: "buyer@x.it" }, purchase_units: [{ shipping: { name: { full_name: "Friend Name" }, address: { country_code: st.country } }, payments: { captures: [{ id: "CAPDEV", status: st.capStatus || "COMPLETED", amount: amt }] } }] }, 201);
+      return J({ payer: { email_address: "buyer@x.it" }, purchase_units: [{ shipping: st.noAddress ? undefined : { name: { full_name: "Friend Name" }, address: { country_code: st.country } }, payments: { captures: [{ id: "CAPDEV", status: st.capStatus || "COMPLETED", amount: amt }] } }] }, 201);
     }
     if (u.includes("/v2/checkout/orders/PPDEV")) {
       const u0 = st.created.purchase_units[0];
-      return J({ status: st.approved ? "APPROVED" : "PAYER_ACTION_REQUIRED", purchase_units: [{ custom_id: u0.custom_id, amount: u0.amount, shipping: { address: { country_code: st.country } } }] });
+      return J({ status: st.approved ? "APPROVED" : "PAYER_ACTION_REQUIRED", purchase_units: [{ custom_id: u0.custom_id, amount: u0.amount, shipping: st.noAddress ? undefined : { address: { country_code: st.country } } }] });
     }
     throw new Error("unexpected " + m + " " + u);
   };
@@ -351,5 +351,76 @@ test("RACE: the phone's return page and the device's settle poll hit the same ap
     assert.equal(rowOf(env, o.ref).status, "paid");
     assert.deepEqual(await status(env, o.ref), [200, { state: "paid" }]);
     assert.equal((await M.stock(env.MERCH_DB)).sold, 2);
+  } finally { off(); }
+});
+
+// ---- in-person (pickup) sales: hand-delivered by the seller, so no shipping and no address from PayPal -----------
+test("pickup: no shipping charged, PayPal asked for NO_SHIPPING, order stored with the XX marker, link returned", async () => {
+  const st = {}, off = fakePayPal(st), env = mkEnv();
+  try {
+    const [s, b] = await order(env, { ...cart(2, "DE"), pickup: true });     // whatever country the client sends is ignored
+    assert.equal(s, 200);
+    assert.deepEqual([b.subtotal, b.shipping, b.total, b.pickup], [6000, 0, 6000, true]);
+    assert.equal(st.created.payment_source.paypal.experience_context.shipping_preference, "NO_SHIPPING");
+    assert.equal(st.created.purchase_units[0].amount.value, "60.00");
+    assert.equal(st.created.purchase_units[0].amount.breakdown.shipping.value, "0.00");
+    const row = rowOf(env, b.ref);
+    assert.deepEqual([row.country, row.shipping_cents, row.total_cents], ["XX", 0, 6000]);
+    assert.equal(b.approveUrl.startsWith("https://www.paypal.com/checkoutnow?token="), true);
+    // the normal (shipped) order is unchanged
+    const [, n] = await order(env, { ...cart(2, "IT"), pickup: false });
+    assert.deepEqual([n.shipping, n.total, n.pickup], [1000, 7000, undefined]);
+    assert.equal(st.created.payment_source.paypal.experience_context.shipping_preference, "GET_FROM_FILE");
+  } finally { off(); }
+});
+
+test("pickup: captured with NO address from PayPal; the buyer's name/e-mail still come from the payer so the seller knows who to hand it to", async () => {
+  const st = { noAddress: true }, off = fakePayPal(st), env = mkEnv();
+  try {
+    const [, o] = await order(env, { ...cart(1), pickup: true });
+    st.approved = true;
+    assert.deepEqual(await status(env, o.ref, "&settle=1"), [200, { state: "paid" }]);
+    const r = rowOf(env, o.ref);
+    assert.deepEqual([r.status, r.payer_email, r.total_cents], ["paid", "buyer@x.it", 3000]);
+  } finally { off(); }
+});
+
+test("pickup: the amount is still checked exactly, and a shipped order still REQUIRES a matching address country", async () => {
+  for (const [pick, extra, state, why] of [[true, { captureAmount: "1.00" }, "confirming"], [false, { noAddress: true }, "expired", "no_address"], [false, { country: "DE" }, "expired", "country_mismatch"]]) {
+    const st = { ...extra }, off = fakePayPal(st), env = mkEnv();
+    try {
+      const [, o] = await order(env, { ...cart(1, "IT"), pickup: pick });
+      st.approved = true;
+      const [, b] = await status(env, o.ref, "&settle=1");
+      assert.deepEqual([b.state, b.why], [state, why]);
+      assert.notEqual(rowOf(env, o.ref).status, "paid");
+    } finally { off(); }
+  }
+});
+
+test("pickup: the web checkout can never create one (XX is not a served country), and pickup honours the 35 cap", async () => {
+  const off = fakePayPal({}), env = mkEnv();
+  try {
+    const r = await webOrder({ request: post("/api/merch-order", { ...cart(1, "XX"), pickup: true }, { Origin: "https://toffler.dev" }), env });
+    assert.deepEqual([r.status, (await r.json()).error], [400, "country_not_served"]);
+    assert.equal(M.validateCart(cart(1, "XX")).ok, false);
+    assert.equal((await order(env, { ...cart(10), pickup: true }))[0], 200);
+    assert.equal((await order(env, { ...cart(10), pickup: true }))[0], 200);
+    assert.equal((await order(env, { ...cart(10), pickup: true }))[0], 200);
+    assert.deepEqual((await order(env, { ...cart(6), pickup: true })).slice(0, 1), [409]);
+  } finally { off(); }
+});
+
+test("pickup: the client's country is irrelevant - missing or nonsense still works; without pickup a bad country is still refused", async () => {
+  const off = fakePayPal({}), env = mkEnv();
+  try {
+    for (const c of [{ items: cart().items, pickup: true }, { ...cart(1, "ZZ"), pickup: true }, { ...cart(1, "RU"), pickup: true }]) {
+      const [s, b] = await order(env, c);
+      assert.deepEqual([s, b.shipping, b.pickup], [200, 0, true], JSON.stringify(c));
+      await devCancel({ request: post("/api/device-cancel", { ref: b.ref }, dev), env });
+    }
+    assert.equal((await order(env, { items: cart().items }))[0], 400);
+    assert.equal((await order(env, { ...cart(1, "ZZ") }))[0], 400);
+    assert.equal((await order(env, { ...cart(1, "RU"), pickup: "yes" }))[0], 400);   // only boolean true counts
   } finally { off(); }
 });

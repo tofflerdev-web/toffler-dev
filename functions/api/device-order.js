@@ -1,7 +1,7 @@
 // POST /api/device-order { items:[{design,size,qty}], country } + header X-Device-Token
 // Core2 POS: validate the cart (same rules as the web shop), hold the pieces, create the PayPal order and return the
 // buyer's approval link (rendered as a QR on the device). The buyer approves on their own phone.
-import { ppError, ppReason, validateCart, reserve, getByRef, setStatus, configured, accessToken, pp, orderBody, json } from "../_lib/merch.js";
+import { PICKUP, ppError, ppReason, validateCart, reserve, getByRef, setStatus, configured, accessToken, pp, orderBody, json } from "../_lib/merch.js";
 import { deviceAuth, unauthorized } from "../_lib/device.js";
 
 export async function onRequestPost({ request, env }) {
@@ -11,8 +11,11 @@ export async function onRequestPost({ request, env }) {
   if (+(request.headers.get("content-length") || 0) > 4096) return json({ error: "too_big" }, 413);
   let body;
   try { body = await request.json(); } catch { return json({ error: "bad_json" }, 400); }
-  const cart = validateCart(body);
+  // pickup:true = sold in person: no shipping, no address. The client's country is ignored (validated as IT, then replaced).
+  const pickup = !!body && typeof body === "object" && body.pickup === true;
+  let cart = validateCart(pickup ? { ...body, country: "IT" } : body);
   if (!cart.ok) return json({ error: cart.error }, 400);
+  if (pickup) cart = { ...cart, country: PICKUP, shipping: 0, total: cart.subtotal };
 
   const ref = crypto.randomUUID();
   const held = await reserve(env.MERCH_DB, ref, cart, auth.key);
@@ -32,7 +35,7 @@ export async function onRequestPost({ request, env }) {
     if (!href) throw ppError("no_approval_link", "");
     await env.MERCH_DB.prepare("UPDATE orders SET paypal_order_id=? WHERE ref=?").bind(r.data.id, ref).run();
     const row = await getByRef(env.MERCH_DB, ref);
-    return json({ ref, approveUrl: href, qty: cart.qty, subtotal: cart.subtotal, shipping: cart.shipping, total: cart.total, expiresAt: row.expires_at });
+    return json({ ref, approveUrl: href, qty: cart.qty, subtotal: cart.subtotal, shipping: cart.shipping, total: cart.total, expiresAt: row.expires_at, ...(pickup ? { pickup: true } : {}) });
   } catch (e) {
     await setStatus(env.MERCH_DB, ref, "released");
     const reason = ppReason(e);
