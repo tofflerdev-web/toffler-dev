@@ -357,7 +357,7 @@ select{font:inherit;border:2px solid var(--line);border-radius:14px;padding:9px 
       $("payNote").textContent="";
       pp.Buttons({style:{shape:"pill",color:"gold",label:"pay"},
         createOrder:function(){
-          return fetch("/api/merch-order",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({items:cart,country:country,code:promo||undefined})})
+          return fetch("/api/merch-order",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({items:cart,country:country,code:promo||($("promo").value.trim()||undefined)})})
             .then(function(r){return r.json().catch(function(){return {error:"bad_reply",reason:"HTTP "+r.status}}).then(function(j){if(!r.ok||!j.id)throw {code:j.error,detail:j.reason};return j.id})});
         },
         onApprove:function(d){

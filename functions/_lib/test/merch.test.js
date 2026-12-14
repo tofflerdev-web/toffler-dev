@@ -324,3 +324,13 @@ test("promo feed: closed without a token, 401 on a wrong/missing one, only PAID 
     assert.equal(o.ship.name, "Mario Rossi");
   } finally { off(); }
 });
+test("promo: a code order on a database that is not migrated yet fails cleanly: no row, no held pieces, no PayPal order", async () => {
+  const st = { calls: [] }, off = fakePayPal(st), env = mkEnv({ MERCH_DB: d1(true) });
+  try {
+    let status = null; try { status = (await placeOrder(env, { ...cart(2), code: "BIGFATTY" }))[0]; } catch { status = "threw"; }
+    assert.notEqual(status, 200);
+    assert.equal((await M.stock(env.MERCH_DB)).remaining, 35);
+    assert.equal(st.calls.length, 0);
+    assert.equal((await placeOrder(env, cart(2)))[0], 200);        // and the same DB still takes normal orders
+  } finally { off(); }
+});

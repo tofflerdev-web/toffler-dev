@@ -94,7 +94,7 @@ test("cart: BIGFATTY code box exists, is wired to the order, and never touches t
   for(const id of ["promo","codeBtn","codeMsg","codeBox"]) assert.match(c,new RegExp('id="'+id+'"'));
   assert.ok(c.indexOf('id="codeBox"')<c.indexOf('id="pp-buttons"'),"code box sits above the PayPal buttons");
   assert.match(c,/\/api\/merch-code/);
-  assert.match(c,/body:JSON\.stringify\(\{items:cart,country:country,code:promo\|\|undefined\}\)/);
+  assert.match(c,/body:JSON\.stringify\(\{items:cart,country:country,code:promo\|\|\(\$\("promo"\)\.value\.trim\(\)\|\|undefined\)\}\)/);
   assert.match(c,/maxlength="24"/);
   assert.doesNotMatch(c,/PRICE\s*=\s*PRICE\s*\*/);                       // no client-side discount maths
   for(const k of ["codeLabel","codeApply","codeOk","codeBad","codeExpired","codeNet","thanksCode"]) assert.strictEqual(count(c,new RegExp("\\b"+k+':"',"g")),2,k+" in IT and EN");
