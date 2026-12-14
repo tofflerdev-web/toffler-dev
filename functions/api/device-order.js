@@ -1,0 +1,42 @@
+// POST /api/device-order { items:[{design,size,qty}], country } + header X-Device-Token
+// Core2 POS: validate the cart (same rules as the web shop), hold the pieces, create the PayPal order and return the
+// buyer's approval link (rendered as a QR on the device). The buyer approves on their own phone.
+import { ppError, ppReason, validateCart, reserve, getByRef, setStatus, configured, accessToken, pp, orderBody, json } from "../_lib/merch.js";
+import { deviceAuth, unauthorized } from "../_lib/device.js";
+
+export async function onRequestPost({ request, env }) {
+  if (!configured(env)) return json({ error: "closed" }, 423);
+  const auth = await deviceAuth(request, env);
+  if (!auth) return unauthorized();
+  if (+(request.headers.get("content-length") || 0) > 4096) return json({ error: "too_big" }, 413);
+  let body;
+  try { body = await request.json(); } catch { return json({ error: "bad_json" }, 400); }
+  const cart = validateCart(body);
+  if (!cart.ok) return json({ error: cart.error }, 400);
+
+  const ref = crypto.randomUUID();
+  const held = await reserve(env.MERCH_DB, ref, cart, auth.key);
+  if (!held.ok) return json({ error: held.error, remaining: held.remaining ?? 0 }, 409);
+
+  const origin = new URL(request.url).origin;
+  const back = origin + "/merch/pay-return?ref=" + ref;
+  try {
+    const token = await accessToken(env);
+    const r = await pp(env, "/v2/checkout/orders", { method: "POST", token, body: orderBody(ref, cart, { return: back, cancel: back + "&cancel=1" }), headers: { "PayPal-Request-Id": ref } });
+    if ((r.status !== 201 && r.status !== 200) || !r.data?.id) throw ppError("paypal_create_" + r.status, r.data?.details?.[0]?.issue || r.data?.name);
+    // PayPal Orders v2 with a payment_source answers PAYER_ACTION_REQUIRED + a link with rel "payer-action"
+    // (developer.paypal.com .../orders-api/api-use-cases/standard). Take THAT link; never build one by hand.
+    const link = (r.data.links || []).find((l) => l.rel === "payer-action" || l.rel === "approve");
+    let href = null;
+    try { const u = new URL(link?.href); if (u.protocol === "https:" && /(^|\.)paypal\.com$/.test(u.hostname)) href = u.toString(); } catch { /* none */ }
+    if (!href) throw ppError("no_approval_link", "");
+    await env.MERCH_DB.prepare("UPDATE orders SET paypal_order_id=? WHERE ref=?").bind(r.data.id, ref).run();
+    const row = await getByRef(env.MERCH_DB, ref);
+    return json({ ref, approveUrl: href, qty: cart.qty, subtotal: cart.subtotal, shipping: cart.shipping, total: cart.total, expiresAt: row.expires_at });
+  } catch (e) {
+    await setStatus(env.MERCH_DB, ref, "released");
+    const reason = ppReason(e);
+    console.error("device-order paypal failure: " + reason);
+    return json({ error: "paypal_unavailable", reason }, 424);
+  }
+}

@@ -161,7 +161,9 @@ export async function accessToken(env) {
   return (await r.json()).access_token;
 }
 
-export function orderBody(ref, cart) {
+const WEB_URLS = { return: "https://toffler.dev/merch/", cancel: "https://toffler.dev/merch/" };
+// urls: where PayPal sends the buyer after approving / cancelling. Default = the web shop page (unchanged behaviour).
+export function orderBody(ref, cart, urls = WEB_URLS) {
   const v = (c) => ({ currency_code: "EUR", value: euro(c) });
   return {
     intent: "CAPTURE",
@@ -171,7 +173,7 @@ export function orderBody(ref, cart) {
       amount: { currency_code: "EUR", value: euro(cart.total), breakdown: { item_total: v(cart.subtotal), shipping: v(cart.shipping) } },
       items: cart.items.map((i) => ({ name: `${DESIGNS[i.design]} - ${i.size}`, sku: `${i.design}-${i.size}`, unit_amount: v(PRICE_CENTS), quantity: String(i.qty), category: "PHYSICAL_GOODS" })),
     }],
-    payment_source: { paypal: { experience_context: { shipping_preference: "GET_FROM_FILE", user_action: "PAY_NOW", brand_name: "toffler.dev", return_url: "https://toffler.dev/merch/", cancel_url: "https://toffler.dev/merch/" } } },
+    payment_source: { paypal: { experience_context: { shipping_preference: "GET_FROM_FILE", user_action: "PAY_NOW", brand_name: "toffler.dev", return_url: urls.return, cancel_url: urls.cancel } } },
   };
 }
 
