@@ -109,8 +109,6 @@
     padding-left:.9em; /* optical centering for tracking */
     color:var(--dim);
     text-transform:uppercase;
-    opacity:0;
-    animation:surface 3s ease .8s forwards;
   }
   .line{
     margin-top:28px;
@@ -131,14 +129,11 @@
   .contact{
     margin-top:44px;
     pointer-events:auto;
-    opacity:0;
-    transition:opacity 2.5s ease;
     display:flex;
     flex-direction:column;
     align-items:center;
     gap:18px;
   }
-  .contact.on{opacity:1}
   .contact a{
     color:var(--dim);
     text-decoration:none;
@@ -349,7 +344,7 @@ try{if(location.pathname==="/"&&new URLSearchParams(location.search).get("utm_so
 
 <main class="core">
   <div class="eyebrow">Toffler</div>
-  <h1 class="line" id="line" aria-label="cyber. intelligence. ai integration. decision dominance."><span class="caret"></span></h1>
+  <h1 class="line" id="line">cyber. intelligence. ai integration. decision <span class="dominance">dominance</span>.</h1>
   <nav class="contact" id="contact">
     <button type="button" class="menu" id="menubtn" aria-haspopup="dialog" aria-controls="menu"><span class="bars" aria-hidden="true">&#9776;</span>menu</button>
     <a class="shop" href="/merch/"><span aria-hidden="true">&#9830;</span>&nbsp; TOFFLER SHOP / NEGOZIO</a>
@@ -365,7 +360,7 @@ try{if(location.pathname==="/"&&new URLSearchParams(location.search).get("utm_so
 </div>
 <div class="hud" id="hud-tr">
   <span>NODE <b>OLY-05</b></span><br>
-  <span id="state">CALIBRATING</span>
+  <span id="state">OBSERVING</span>
 </div>
 <div class="hud" id="hud-bl">
   <span>POS <b id="pos">·</b></span><br>
@@ -383,60 +378,7 @@ try{if(location.pathname==="/"&&new URLSearchParams(location.search).get("utm_so
 "use strict";
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/* ============ typed line ============ */
-/* types the sequence, "corrects" itself once: support -> dominance */
-const lineEl = document.getElementById("line");
-const contact = document.getElementById("contact");
-const script = [
-  {t:"type", s:"cyber. "},
-  {t:"wait", ms:420},
-  {t:"type", s:"intelligence. "},
-  {t:"wait", ms:420},
-  {t:"type", s:"ai integration. "},
-  {t:"wait", ms:700},
-  {t:"type", s:"decision support"},
-  {t:"wait", ms:900},
-  {t:"erase", n:7},
-  {t:"wait", ms:350},
-  {t:"typeStrong", s:"dominance"},
-  {t:"type", s:"."},
-  {t:"done"}
-];
-let buf="", strongBuf="";
-function render(){
-  lineEl.innerHTML = buf +
-    (strongBuf? '<span class="dominance">'+strongBuf+'</span>' : "") +
-    '<span class="caret"></span>';
-}
-function runScript(i=0){
-  const step = script[i];
-  if(!step) return;
-  if(step.t==="wait"){ setTimeout(()=>runScript(i+1), reduced?0:step.ms); return; }
-  if(step.t==="done"){
-    contact.classList.add("on");
-    setState("OBSERVING");
-    return;
-  }
-  if(step.t==="erase"){
-    let n=step.n;
-    (function back(){
-      if(n--<=0){ runScript(i+1); return; }
-      buf = buf.slice(0,-1); render();
-      setTimeout(back, reduced?0:45+Math.random()*40);
-    })();
-    return;
-  }
-  // type / typeStrong
-  const chars = step.s.split(""); let k=0;
-  (function fwd(){
-    if(k>=chars.length){ runScript(i+1); return; }
-    if(step.t==="typeStrong") strongBuf += chars[k++]; else buf += chars[k++];
-    render();
-    setTimeout(fwd, reduced?0:55+Math.random()*70);
-  })();
-}
-render();
-setTimeout(()=>runScript(), reduced?100:1600);
+/* typed intro removed: headline is static markup, contact nav visible at once */
 
 /* ============ HUD ============ */
 const session = document.getElementById("session");
