@@ -6,6 +6,9 @@
 <title>Website templates for small businesses — toffler.dev</title>
 <meta name="description" content="Two ready-made websites for small businesses: a pastel online shop and an image-led B&amp;B site. Scroll the live previews, then we make one yours.">
 <link rel="canonical" href="https://toffler.dev/portfolio/">
+<link rel="alternate" hreflang="it" href="https://toffler.dev/it/portfolio">
+<link rel="alternate" hreflang="en" href="https://toffler.dev/portfolio/">
+<link rel="alternate" hreflang="x-default" href="https://toffler.dev/portfolio/">
 <meta name="theme-color" content="#0C0F13">
 <script src="/theme.js"></script>
 <meta name="robots" content="index, follow">
@@ -69,12 +72,15 @@ header.top{position:sticky;top:0;z-index:30;padding-top:env(safe-area-inset-top,
 .top nav{display:flex;gap:26px}
 .top nav a{font:600 13px/1 var(--body);letter-spacing:.06em;text-decoration:none;color:var(--mute);padding:10px 0}
 .top nav a:hover{color:var(--text)}
-.top .btn{min-height:42px;padding:0 20px;font-size:13px}
+.top .lang{font:700 13px/1 var(--body);letter-spacing:.06em;text-decoration:none;color:var(--mute);padding:14px 8px}
+.top .lang:hover{color:var(--text)}
+.top .btn{min-height:42px;padding:0 20px;font-size:13px;white-space:nowrap}
 .theme{width:42px;height:42px;flex:none;border-radius:50%;border:1px solid var(--line2);background:transparent;color:var(--text);cursor:pointer;display:grid;place-items:center;padding:0;transition:background .2s,border-color .2s}
 .theme:hover{background:var(--panel2);border-color:var(--text)}
 .theme svg{width:20px;height:20px;display:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 :root[data-theme="dark"] .theme .sun,:root[data-theme="light"] .theme .moon{display:block}
-@media (max-width:760px){.top nav{display:none}}
+@media (max-width:760px){.top nav{display:none}.top .wrap{gap:10px}.top .btn{padding:0 16px}}
+@media (max-width:360px){.top .wrap{gap:4px}.top .btn{padding:0 11px;font-size:12px}.mark{font-size:18px}}
 
 /* hero */
 .hero{padding-block:clamp(48px,8vw,110px) clamp(56px,8vw,100px);position:relative;overflow:hidden}
@@ -116,7 +122,7 @@ header.top{position:sticky;top:0;z-index:30;padding-top:env(safe-area-inset-top,
 .feat li::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent);margin-top:9px;justify-self:center}
 .feat b{display:block;font-weight:700}
 .feat span{color:var(--mute);font-size:14px}
-@media (max-width:980px){.tpl .grid,.tpl.stay .grid{grid-template-columns:1fr}.tpl .copy{position:static}.tpl.stay .demo{order:2}}
+@media (max-width:980px){.tpl .grid,.tpl.stay .grid{grid-template-columns:minmax(0,1fr)}.tpl .copy{position:static}.tpl.stay .demo{order:2}}
 
 .demo{position:relative;padding-bottom:72px}
 @media (min-width:981px){.demo .laptop{margin-right:clamp(70px,8vw,120px)}}
@@ -188,6 +194,7 @@ footer .wrap{display:flex;gap:12px 32px;flex-wrap:wrap;justify-content:space-bet
   <div class="wrap">
     <a class="mark" href="/">toffler<span>.dev</span></a>
     <nav aria-label="Sections"><a href="#shops">For shops</a><a href="#stays">For stays</a><a href="#compare">Compare</a><a href="#process">Process</a></nav>
+    <a class="lang" href="/it/portfolio" hreflang="it" lang="it" aria-label="Italiano">IT</a>
     <a class="btn" href="mailto:tofflerdev@proton.me?subject=Website%20template">Start a project</a>
   </div>
 </header>
