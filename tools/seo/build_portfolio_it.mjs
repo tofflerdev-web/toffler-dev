@@ -18,7 +18,7 @@ export const IT = {
     "Due siti già pronti: uno per i negozi che vendono online, uno per le strutture che ricevono prenotazioni. Scegli quello giusto e lo adattiamo alla tua attività.",
   "See the templates": "Guarda i modelli", "Talk to us": "Scrivici",
   "templates, each with live-scrolling demos": "modelli, ognuno con un'anteprima da scorrere", "both built in": "entrambe le lingue incluse",
-  "Phone first": "Prima il telefono", "checked at 390 px": "verificati a 390 px",
+  "Phone first": "Pensati per il telefono", "checked at 390 px": "verificati a 390 px",
   "Storefront template: pastel hero with product still life": "Modello per negozio: apertura in tinte pastello con composizione di prodotti",
   "Stay template: full-bleed terrace hero with availability bar": "Modello per B&amp;B: terrazza a tutto schermo con barra delle disponibilità",
   "Shop": "Negozio", "Stay": "B&amp;B",
