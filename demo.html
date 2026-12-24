@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>DEMO — TOFFLER</title>
 <meta name="description" content="Heidi — a gentle, professional AI assistant terminal by Toffler. Answers instantly; the AI model runs in your own browser.">
-<link rel="canonical" href="https://toffler.dev/demo.html">
+<link rel="canonical" href="https://toffler.dev/demo">
 <meta name="theme-color" content="#04050a">
 <script src="/theme.js"></script>
 <meta name="robots" content="noindex">
@@ -13,7 +13,7 @@
 <meta property="og:site_name" content="TOFFLER">
 <meta property="og:title" content="DEMO — TOFFLER">
 <meta property="og:description" content="An AI assistant terminal. The model runs in your browser.">
-<meta property="og:url" content="https://toffler.dev/demo.html">
+<meta property="og:url" content="https://toffler.dev/demo">
 <meta property="og:image" content="https://toffler.dev/og.png">
 <style>
   :root{
@@ -176,8 +176,8 @@
 
   <footer>
     <a href="/">toffler.dev</a>
-    <a href="/privacy-en.html">Privacy</a>
-    <a href="/privacy.html" lang="it" hreflang="it">Informativa privacy</a>
+    <a href="/privacy-en">Privacy</a>
+    <a href="/privacy" lang="it" hreflang="it">Informativa privacy</a>
   </footer>
 </div>
 
@@ -352,7 +352,7 @@
     if(c === "about") return typeLine(lang === "it" ? KB.aboutIt : KB.about, "bot");
     if(c === "aiuto"){ lang = "it"; return void print(HELP_IT, "sys"); }
     if(c === "italiano" || c === "it") return void print(IT_NOTICE, "it");
-    if(c === "privacy"){ return printLinks("", [["Privacy (EN)", "/privacy-en.html"], ["Informativa (IT)", "/privacy.html"]]); }
+    if(c === "privacy"){ return printLinks("", [["Privacy (EN)", "/privacy-en"], ["Informativa (IT)", "/privacy"]]); }
     if(c === "lite" || c === "unload" || c === "exit"){ return unload(); }
     if(/^boot(\s|$)/.test(c)) return boot(c.split(/\s+/).slice(1));
 

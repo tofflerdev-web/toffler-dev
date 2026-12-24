@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TOFFLER — decision dominance</title>
-<meta name="description" content="Toffler — cyber, intelligence, and AI integration capabilities engineered for decision dominance. Establish contact.">
+<title>TOFFLER — websites and AI assistants for small businesses</title>
+<meta name="description" content="Websites, online shops and AI assistants for small businesses and professional practices, in Italian and English. Free privacy-first browser tools too.">
 <link rel="canonical" href="https://toffler.dev/">
 <meta name="theme-color" id="tc" content="#04050a">
 <meta name="robots" content="index, follow">
@@ -12,8 +12,8 @@
 <!-- OpenGraph -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="TOFFLER">
-<meta property="og:title" content="TOFFLER — decision dominance">
-<meta property="og:description" content="Cyber. Intelligence. AI integration. Decision dominance.">
+<meta property="og:title" content="TOFFLER — websites and AI assistants for small businesses">
+<meta property="og:description" content="Websites, online shops and AI assistants for small businesses and professional practices, in Italian and English. Free privacy-first browser tools too.">
 <meta property="og:url" content="https://toffler.dev/">
 <meta property="og:image" content="https://toffler.dev/og.png">
 <meta property="og:image:width" content="1200">
@@ -21,8 +21,8 @@
 
 <!-- Twitter/X card -->
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="TOFFLER — decision dominance">
-<meta name="twitter:description" content="Cyber. Intelligence. AI integration. Decision dominance.">
+<meta name="twitter:title" content="TOFFLER — websites and AI assistants for small businesses">
+<meta name="twitter:description" content="Websites, online shops and AI assistants for small businesses and professional practices, in Italian and English. Free privacy-first browser tools too.">
 <meta name="twitter:image" content="https://toffler.dev/og.png">
 
 <!-- Structured data -->
@@ -33,7 +33,7 @@
   "name": "Toffler",
   "url": "https://toffler.dev/",
   "email": "tofflerdev@proton.me",
-  "description": "Cyber, intelligence, and AI integration capabilities engineered for decision dominance.",
+  "description": "Websites, online shops and AI assistants for small businesses and professional practices, in Italian and English. Free privacy-first browser tools too.",
   "brand": [
     {"@type": "Brand", "name": "TMG Toffler Music Group"},
     {"@type": "Brand", "name": "Centro Studi Toffler"}
@@ -125,7 +125,10 @@
     margin-left:2px;
     animation:pulse 1.1s steps(2) infinite;
   }
-  .line .dominance{color:var(--strong);text-shadow:0 0 18px var(--glow)}
+  .pitch{margin-top:14px;padding:0 20px;max-width:46em;font-size:13px;line-height:1.7;color:var(--dim)}
+  .pitch a{color:var(--node);text-underline-offset:3px;pointer-events:auto}
+  .pitch .tag{display:block}
+  .dominance{color:var(--strong);text-shadow:0 0 18px var(--glow)}
   .contact{
     margin-top:44px;
     pointer-events:auto;
@@ -157,6 +160,7 @@
   .contact a.src{border:none;padding:0 0 0 .35em;margin-top:-8px;font-size:10px;letter-spacing:.35em}
   .contact a.src:hover,.contact a.src:focus-visible{background:none;color:var(--node)}
 
+  @media(max-height:600px){.line{margin-top:12px}.pitch{margin-top:8px;line-height:1.5}.contact{margin-top:18px;gap:10px}.contact a.src{margin-top:0}}
   /* ---------- periphery ---------- */
   .hud{
     position:fixed;
@@ -344,7 +348,8 @@ try{if(location.pathname==="/"&&new URLSearchParams(location.search).get("utm_so
 
 <main class="core">
   <div class="eyebrow">Toffler</div>
-  <h1 class="line" id="line">cyber. intelligence. ai integration. decision <span class="dominance">dominance</span>.</h1>
+  <h1 class="line" id="line">websites and ai assistants for small businesses</h1>
+  <p class="pitch">We build <a href="/portfolio/">websites and online shops</a> and <a href="/en/studi">AI assistants for professional practices</a>. <span class="tag">decision <span class="dominance">dominance</span>.</span></p>
   <nav class="contact" id="contact">
     <button type="button" class="menu" id="menubtn" aria-haspopup="dialog" aria-controls="menu"><span class="bars" aria-hidden="true">&#9776;</span>menu</button>
     <a class="shop" href="/merch/"><span aria-hidden="true">&#9830;</span>&nbsp; TOFFLER SHOP / NEGOZIO</a>
@@ -371,7 +376,7 @@ try{if(location.pathname==="/"&&new URLSearchParams(location.search).get("utm_so
   <button id="soundctl" aria-pressed="false"><span class="led">●</span>&nbsp;SOUND OFF</button>
 </div>
 
-<footer class="legal"><a href="/privacy-en.html">Privacy</a></footer>
+<footer class="legal"><a href="/privacy-en">Privacy</a></footer>
 
 <script src="/signal.js"></script>
 <script>
@@ -563,16 +568,16 @@ btn.addEventListener("click", ()=>{
     </div>
     <nav>
       <a href="mailto:tofflerdev@proton.me"><span class="n">01</span><span>establish contact</span><span class="go" aria-hidden="true">&rarr;</span><small>open a channel</small></a>
-      <a href="/mission.html"><span class="n">02</span><span>mission</span><span class="go" aria-hidden="true">&rarr;</span><small>the introduction document</small></a>
-      <a href="/demo.html"><span class="n">03</span><span>agent heidi</span><span class="go" aria-hidden="true">&rarr;</span><small>ai assistant &middot; live terminal</small></a>
+      <a href="/mission"><span class="n">02</span><span>mission</span><span class="go" aria-hidden="true">&rarr;</span><small>the introduction document</small></a>
+      <a href="/demo"><span class="n">03</span><span>agent heidi</span><span class="go" aria-hidden="true">&rarr;</span><small>ai assistant &middot; live terminal</small></a>
       <a href="/skin-demo/"><span class="n">04</span><span>ai vision</span><span class="go" aria-hidden="true">&rarr;</span><small>live preview &middot; real ai skin analysis</small></a>
       <a href="/studi"><span class="n">05</span><span>for professionals</span><span class="go" aria-hidden="true">&rarr;</span><small>ai for your practice &middot; it / en</small></a>
       <a href="/portfolio/"><span class="n">06</span><span>web solutions</span><span class="go" aria-hidden="true">&rarr;</span><small>website templates &middot; shops &amp; stays</small></a>
       <a href="/merch/"><span class="n">07</span><span>TOFFLER SHOP / NEGOZIO</span><span class="go" aria-hidden="true">&rarr;</span><small>limited chibi tees &middot; only 35 &middot; solo 35</small></a>
       <a href="https://music.toffler.dev/" target="_blank" rel="noopener"><span class="n">08</span><span>music</span><span class="go" aria-hidden="true">&rarr;</span><small>ai-made &middot; free to hear</small></a>
-      <a href="/privacy-en.html"><span class="n">09</span><span>privacy note</span><span class="go" aria-hidden="true">&rarr;</span><small>how we handle data</small></a>
+      <a href="/privacy-en"><span class="n">09</span><span>privacy note</span><span class="go" aria-hidden="true">&rarr;</span><small>how we handle data</small></a>
     </nav>
-    <div class="pfoot"><span>ESC to close</span><a href="/privacy.html" lang="it" hreflang="it">informativa privacy &middot; IT</a></div>
+    <div class="pfoot"><span>ESC to close</span><a href="/privacy" lang="it" hreflang="it">informativa privacy &middot; IT</a></div>
   </div>
 </dialog>
 
