@@ -48,3 +48,8 @@ test("homepage keeps the printed QR handling and names what we do", () => {
   const h = rd("index.html"); assert.match(h, /utm_source"\)==="card"/);
   assert.match(h, /<title>[^<]*websites and AI assistants/); assert.match(h, /<h1[^>]*>websites and ai assistants/); assert.match(h, /class="dominance">dominance/);
 });
+test("shop: tee links open in a new tab (the cart is in memory) and the late scroll yields to the visitor", () => {
+  const s = rd("merch/index.html").replace(/\/\*[\s\S]*?\*\//g, "");
+  assert.match(s, /pl\.href=p\.url;pl\.target="_blank";pl\.rel="noopener"/);
+  assert.match(s, /refresh\(\)\.then\(function\(\)\{if\(!moved\)toHash\(\)\}\)/);
+});

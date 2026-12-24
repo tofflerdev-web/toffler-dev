@@ -290,7 +290,7 @@ select{font:inherit;border:2px solid var(--line);border-radius:14px;padding:9px 
       p.imgs.forEach(function(m,i){var b=el("button");b.type="button";b.setAttribute("aria-pressed",String(i===0));b.setAttribute("aria-label",m[1]);var t=el("img");t.src=m[0];t.alt="";b.appendChild(t);
         b.onclick=function(){img.src=m[0];[].forEach.call(th.children,function(c){c.setAttribute("aria-pressed","false")});b.setAttribute("aria-pressed","true")};th.appendChild(b)});
       left.appendChild(th);sec.appendChild(left);
-      var info=el("div","card info");var h2=el("h2"),pl=el("a",null,p.name);pl.href=p.url;h2.appendChild(pl);info.appendChild(h2);
+      var info=el("div","card info");var h2=el("h2"),pl=el("a",null,p.name);pl.href=p.url;pl.target="_blank";pl.rel="noopener";/* new tab: the cart lives only in this page */h2.appendChild(pl);info.appendChild(h2);
       var pr=el("p","price","€30");pr.appendChild(el("small",null,T[lang].price));info.appendChild(pr);
       var sl=el("a","shiplink",T[lang].shipTbl);sl.href="/merch/shipping";info.appendChild(sl);
       info.appendChild(el("span","edition",T[lang].edition));
@@ -446,7 +446,8 @@ select{font:inherit;border:2px solid var(--line);border-radius:14px;padding:9px 
   $("lang").onclick=function(){lang=lang==="it"?"en":"it";render();vidUI();buildNav()};
   $("country").onchange=function(){country=this.value;renderCart()};
   function toHash(){var t=/^#p-[a-z]+$/.test(location.hash)&&$(location.hash.slice(1));if(t)t.scrollIntoView({block:"start"})}
-  render();vidUI();buildNav();toHash();refresh().then(toHash);
+  var moved=false;["wheel","touchstart","pointerdown","keydown"].forEach(function(e){addEventListener(e,function(){moved=true},{once:true,passive:true})});
+  render();vidUI();buildNav();toHash();refresh().then(function(){if(!moved)toHash()});
 })();
 </script>
 </body>
