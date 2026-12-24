@@ -14,7 +14,7 @@ test("shop: third video box + banner + link to terms",()=>{
   assert.match(c,/id="v-3"[^>]*data-v/);
   assert.match(c,/src="video\/toffler_promo3\.mp4"/);
   assert.match(c,/id="bigfatty"/);
-  assert.match(c,/href="\/merch\/bigfatty-terms\.html"/);
+  assert.match(c,/href="\/merch\/bigfatty-terms"/);
   assert.match(c,/&#9733;/); // the big star
   assert.ok(c.indexOf('id="v-3"')>c.indexOf('id="cart"'),"v-3 sits at the end of the page, after the cart");
   assert.ok(c.indexOf('id="bigfatty"')>c.indexOf('id="v-3"'),"banner sits under the video box");
@@ -53,8 +53,8 @@ test("terms: currency table rows are consistent (-50%) and EUR first",()=>{
   for(const r of rows.slice(1)){const a=num(r[2]),b=num(r[3]);assert.ok(Math.abs(a/2-b)<=1,r[1]+" "+a+"/"+b)}
 });
 test("terms: links resolve to files in the repo",()=>{
-  for(const h of ["/merch/","/privacy.html","/privacy-en.html"]){const f=h.endsWith("/")?h+"index.html":h;assert.ok(fs.existsSync(path.join(root,f)),f)}
-  assert.match(sitemap,/merch\/bigfatty-terms\.html/);
+  for(const h of ["/merch/","/privacy","/privacy-en"]){const f=h.endsWith("/")?h+"index.html":h+".html";assert.ok(fs.existsSync(path.join(root,f)),f)}
+  assert.match(sitemap,/<loc>https:\/\/toffler\.dev\/merch\/bigfatty-terms<\/loc>/);
 });
 test("DEPLOY GATE: no unfilled placeholders; seller identity is disclosed privately before payment",()=>{
   assert.doesNotMatch(terms,/\[[A-Z ]{4,}\]/,"unfilled placeholder");
