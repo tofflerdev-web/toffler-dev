@@ -61,8 +61,21 @@ test("shipping page: both languages have the same texts, each with a place on th
   for (const k of Object.keys(T.it)) { assert.equal(s.split(`id="${k}"`).length, 2, k); assert.ok(T.it[k] && T.en[k], k); }
   assert.match(s, /<section id="returns">/); assert.match(s, /href="mailto:tofflerdev@proton\.me"/);
   assert.match(T.it.r1, /14 giorni dalla consegna/); assert.match(T.en.r1, /14 days from delivery/);
+  assert.match(T.it.mf, /notifico\/notifichiamo/); assert.match(T.en.mf, /hereby give notice/);
   assert.match(T.it.r3, /a tuo carico/); assert.match(T.en.r3, /You pay the return postage/);
   assert.match(T.it.n0, /2-3 giorni lavorativi.*1 a 2 settimane/); assert.match(T.en.n0, /2-3 business days.*1 to 2 weeks/);
+});
+test("withdrawal: exact legal labels, two steps, linked from every shop page, and no return address", () => {
+  const w = rd("merch/withdraw.html"), T = new Function("return " + w.match(/var T=(\{[\s\S]*?\}\});\n/)[1])();
+  assert.deepEqual(Object.keys(T.it).sort(), Object.keys(T.en).sort());
+  for (const k of [...w.matchAll(/data-t="(\w+)"/g)].map((m) => m[1])) assert.ok(T.it[k] && T.en[k], k);
+  assert.equal(T.it.h1, "Recedere dal contratto qui"); assert.equal(T.it.confirm, "Conferma recesso");
+  assert.equal(T.en.h1, "Withdraw from contract here"); assert.equal(T.en.confirm, "Confirm withdrawal");
+  for (const id of Object.keys(M.DESIGNS)) assert.ok(w.includes(`value="${id}"`), id);
+  assert.match(w, /<noscript>.*mailto:/);
+  for (const f of ["merch/index.html", "merch/shipping.html", "merch/pay-return.html", ...Object.values(TEES).map((t) => `merch/${t.slug}.html`)]) assert.match(rd(f), /href="\/merch\/withdraw"/, f);
+  const shop = rd("merch/index.html"); assert.ok(shop.indexOf('data-t="wdNote"') < shop.indexOf('id="pp-buttons"'), "told before paying");
+  assert.equal(shop.split('wd:"').length, 3); assert.match(rd("privacy.html"), /Resend/); assert.match(rd("privacy-en.html"), /Resend/);
 });
 test("shop has its Italian heading and intro without JavaScript", () => {
   const s = rd("merch/index.html"), it = s.slice(s.indexOf("    it:{title:"));

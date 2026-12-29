@@ -23,3 +23,19 @@ CREATE TABLE IF NOT EXISTS orders (
   promo_code       TEXT
 );
 CREATE INDEX IF NOT EXISTS orders_status ON orders(status, expires_at);
+-- Online withdrawal requests (see merch-migration-002-withdrawals.sql).
+-- receipt_status: new -> sending -> sent | failed; held = over the email limits. failed/held = the operator answers by hand.
+CREATE TABLE IF NOT EXISTS withdrawals (
+  seq            INTEGER PRIMARY KEY AUTOINCREMENT,
+  id             TEXT NOT NULL UNIQUE,
+  client_key     TEXT NOT NULL UNIQUE,
+  created_at     INTEGER NOT NULL,
+  name           TEXT NOT NULL,
+  email          TEXT NOT NULL,
+  paypal_ref     TEXT,
+  designs        TEXT NOT NULL,
+  lang           TEXT NOT NULL,
+  ip_hash        TEXT,
+  receipt_status TEXT NOT NULL DEFAULT 'new'
+);
+CREATE INDEX IF NOT EXISTS withdrawals_time ON withdrawals(created_at);

@@ -48,3 +48,7 @@
 # Rollback: delete this block (or git revert).
 /merch/bigfatty-terms.html
   Cache-Control: no-cache
+
+# Online withdrawal page (legal function): never served stale. Rollback: delete this block.
+/merch/withdraw
+  Cache-Control: no-cache
