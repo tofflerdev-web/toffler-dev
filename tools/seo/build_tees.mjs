@@ -21,11 +21,11 @@ const money = (c) => ({ "@type": "MonetaryAmount", value: (c / 100).toFixed(2), 
 const days = (min, max) => ({ "@type": "QuantitativeValue", minValue: min, maxValue: max, unitCode: "DAY" });
 // Countries named in the Google data (it allows at most 50); the shop itself ships to all of WORLD.
 export const LD_COUNTRIES = ["IT", "DE", "FR", "ES", "US"];
-// Operator, 2026-12-29: about 1 to 2 weeks for international shipping. Italy is not stated yet, so it is left out, never guessed.
-const transit = (c) => (c === "IT" ? null : days(7, 14));
+// Operator, 2026-12-29: about 1 to 2 weeks for international shipping; Italy 2-3 business days, written here as 2-5 calendar days (weekend included).
+const transit = (c) => (c === "IT" ? days(2, 5) : days(7, 14));
 const ship = (c) => ({ "@type": "OfferShippingDetails", shippingRate: money(shippingCents(c, PRICE_CENTS)),
   shippingDestination: { "@type": "DefinedRegion", addressCountry: c },
-  ...(transit(c) && { deliveryTime: { "@type": "ShippingDeliveryTime", handlingTime: days(0, 1), transitTime: transit(c) } }) });
+  deliveryTime: { "@type": "ShippingDeliveryTime", handlingTime: days(0, 1), transitTime: transit(c) } });
 // Same terms as /merch/shipping#returns: 14 days from delivery, the customer pays the return postage.
 export const RETURN_DAYS = 14;
 const returns = { "@type": "MerchantReturnPolicy", applicableCountry: LD_COUNTRIES,
@@ -93,10 +93,10 @@ footer{text-align:center;color:var(--dim);font-size:14px}
     <span class="stock" id="stock">Edizione limitata: 35 pezzi in tutta la serie</span>
     <p>${t.it}.</p>
     <ul><li>Taglie S, M, L, XL</li><li>100% cotone, tessuto denso</li><li>Stampa a colori sul davanti</li><li>Stampata su ordinazione, pronta in circa 24 ore</li>
-    <li>Spedizione in Italia ${eur(shippingCents("IT", PRICE_CENTS))}, gratis da ${eur(FREE_ITALY_CENTS)}. <a href="/merch/shipping">Altri paesi</a>, in genere 1-2 settimane</li>
+    <li>Spedizione in Italia ${eur(shippingCents("IT", PRICE_CENTS))}, gratis da ${eur(FREE_ITALY_CENTS)}, in genere 2-3 giorni lavorativi. <a href="/merch/shipping">Altri paesi</a>, in genere 1-2 settimane</li>
     <li><a href="/merch/shipping#returns">Reso entro ${RETURN_DAYS} giorni</a> dalla consegna</li></ul>
     <a class="buy" id="buy" href="/merch/#p-${id}">Scegli la taglia / Choose your size</a>
-    <p class="en" lang="en">${t.en}. 100% cotton, sizes S to XL, printed on demand. Limited run: 35 tees in total across all designs. <a href="/merch/shipping">Worldwide shipping</a>, usually 1 to 2 weeks outside Italy. <a href="/merch/shipping#returns">${RETURN_DAYS}-day returns</a>.</p>
+    <p class="en" lang="en">${t.en}. 100% cotton, sizes S to XL, printed on demand. Limited run: 35 tees in total across all designs. <a href="/merch/shipping">Worldwide shipping</a>, usually 2-3 business days in Italy and 1 to 2 weeks elsewhere. <a href="/merch/shipping#returns">${RETURN_DAYS}-day returns</a>.</p>
   </div>
   <div class="card"><img src="${img}-print.jpg" width="900" height="900" loading="lazy" alt="Grafica della ${t.name}"></div>
 </main>
