@@ -43,6 +43,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:15px;back
       <label class="pick"><input type="checkbox" value="noodle">Noodle Cup Tee #4</label>
       <label class="pick"><input type="checkbox" value="logo">Toffler Logo Tee #5</label></fieldset>
     <p class="bad" id="err" role="alert" hidden></p>
+    <p class="hint" id="alt" hidden><a id="altmail" href="mailto:tofflerdev@proton.me" data-t="alt"></a></p>
     <button type="submit" data-t="next"></button>
     <p class="hint"><a href="/merch/shipping#returns" data-t="terms"></a> · <a href="/privacy">privacy</a></p>
   </form>
@@ -68,28 +69,29 @@ var T={it:{back:"← Torna al negozio",h1:"Recedere dal contratto qui",intro:"Ha
  which:"Quali maglie?",whichHint:"Non scegliere nulla per recedere da tutto l'ordine.",next:"Continua",terms:"Condizioni di reso",
  h2:"Controlla e conferma",confirm:"Conferma recesso",edit:"Modifica",whole:"tutto l'ordine",tees:"Maglie",stmt:"Recedo dal contratto di acquisto concluso su toffler.dev.",wait:"Invio in corso…",
  h3:"Recesso ricevuto",sent:"Ti abbiamo mandato la ricevuta per email. Se non la vedi, controlla lo spam.",delayed:"La tua dichiarazione è registrata, ma l'email di ricevuta è in ritardo: te la mandiamo appena possibile. Intanto salva o stampa questa pagina.",print:"Stampa o salva",
- h4:"Recesso NON registrato",mail:"Invia per email",retry:"Riprova",net:"Non siamo riusciti a registrare la tua dichiarazione. Riprova, oppure inviala per email: vale allo stesso modo.",many:"Troppe richieste da questa connessione oggi. Invia la dichiarazione per email: vale allo stesso modo.",
+ alt:"Non funziona? Invia il recesso per email: vale allo stesso modo.",h4:"Recesso NON confermato",mail:"Invia per email",retry:"Riprova",net:"Non abbiamo la conferma che la tua dichiarazione sia registrata. Riprova (non la registriamo due volte), oppure inviala per email: vale allo stesso modo.",many:"Troppe richieste da questa connessione oggi. Invia la dichiarazione per email: vale allo stesso modo.",
  bad_name:"Scrivi il tuo nome e cognome.",bad_email:"Controlla l'indirizzo email.",bad_other:"Controlla i dati inseriti.",subj:"Recesso dal contratto"},
 en:{back:"← Back to the shop",h1:"Withdraw from contract here",intro:"You have 14 days from delivery to change your mind, without giving a reason. Fill this in, check it and confirm: we send you a receipt right away.",
  name:"Full name",email:"Email for the confirmation",emailHint:"We send the withdrawal receipt here.",paypal:"PayPal number (optional)",paypalHint:"It helps us find the order. It is in the email from PayPal.",
  which:"Which tees?",whichHint:"Choose nothing to withdraw from the whole order.",next:"Continue",terms:"Return terms",
  h2:"Check and confirm",confirm:"Confirm withdrawal",edit:"Change",whole:"the whole order",tees:"Tees",stmt:"I withdraw from the purchase contract concluded on toffler.dev.",wait:"Sending…",
  h3:"Withdrawal received",sent:"We emailed you the receipt. If you cannot see it, check your spam folder.",delayed:"Your statement is registered, but the receipt email is delayed: we will send it as soon as possible. Meanwhile, save or print this page.",print:"Print or save",
- h4:"Withdrawal NOT registered",mail:"Send by email",retry:"Try again",net:"We could not register your statement. Try again, or send it by email: it counts just the same.",many:"Too many requests from this connection today. Send your statement by email: it counts just the same.",
+ alt:"Not working? Send your withdrawal by email: it counts just the same.",h4:"Withdrawal NOT confirmed",mail:"Send by email",retry:"Try again",net:"We have no confirmation that your statement is registered. Try again (it is never registered twice), or send it by email: it counts just the same.",many:"Too many requests from this connection today. Send your statement by email: it counts just the same.",
  bad_name:"Enter your full name.",bad_email:"Check the email address.",bad_other:"Check the details you entered.",subj:"Withdrawal from contract"}};
 var $=function(i){return document.getElementById(i)},lang=(navigator.language||"it").slice(0,2)==="it"?"it":"en",step=1,key=null,data=null,last=null,busy=false;
 function uuid(){if(crypto.randomUUID)return crypto.randomUUID();var b=crypto.getRandomValues(new Uint8Array(16));b[6]=b[6]&15|64;b[8]=b[8]&63|128;return Array.from(b,function(x,i){return([4,6,8,10].indexOf(i)>=0?"-":"")+("0"+x.toString(16)).slice(-2)}).join("")}
 function read(){return{name:$("name").value.trim(),email:$("email").value.trim(),paypal:$("paypal").value.trim(),designs:Array.from(document.querySelectorAll(".pick input:checked"),function(e){return e.value})}}
 function names(d){return d.designs.map(function(v){return document.querySelector('.pick input[value="'+v+'"]').parentNode.textContent.trim()}).join(", ")||T[lang].whole}
 function statement(d){var t=T[lang];return[t.stmt,t.tees+": "+names(d),t.name+": "+d.name,t.email+": "+d.email].concat(d.paypal?["PayPal: "+d.paypal]:[]).join("\n")}
+function mailto(d){return"mailto:tofflerdev@proton.me?subject="+encodeURIComponent(T[lang].subj)+"&body="+encodeURIComponent(statement(d))}
 function show(n,focus){step=n;[1,2,3,4].forEach(function(i){$("s"+i).hidden=i!==n});if(focus){var h=$("s"+n).querySelector("h1");h.focus();scrollTo(0,0)}}
 function paint(){var t=T[lang];document.documentElement.lang=lang;$("lang").textContent=lang==="it"?"EN":"IT";
   document.querySelectorAll("[data-t]").forEach(function(e){e.textContent=t[e.dataset.t]});
-  if(data){$("review").textContent=statement(data);$("mail").href="mailto:tofflerdev@proton.me?subject="+encodeURIComponent(t.subj)+"&body="+encodeURIComponent(statement(data))}
+  if(data){$("review").textContent=statement(data);$("mail").href=mailto(data)}
   if(last&&last.ok){$("mailed").textContent=t[last.receipt==="sent"?"sent":"delayed"];$("receipt").textContent=last.text}
   if(last&&!last.ok)$("why").textContent=last.error==="too_many"?t.many:t.net;
-  $("err").hidden=true;if(busy)$("confirm").textContent=t.wait}
-function err(k){$("err").textContent=T[lang][k]||T[lang].bad_other;$("err").hidden=false}
+  $("err").hidden=$("alt").hidden=true;if(busy)$("confirm").textContent=t.wait}
+function err(k){$("err").textContent=T[lang][k]||T[lang].bad_other;$("err").hidden=$("alt").hidden=false;$("altmail").href=mailto(read())}
 $("lang").onclick=function(e){e.preventDefault();lang=lang==="it"?"en":"it";paint()};
 $("f").onsubmit=function(e){e.preventDefault();var d=read();
   if(!d.name){err("bad_name");$("name").focus();return}

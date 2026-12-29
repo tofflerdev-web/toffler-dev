@@ -53,7 +53,14 @@ test("double submit is one request and one email, also in parallel", () => mail(
 test("a row that was already claimed is never mailed again, and the limits are the agreed ones", () => mail(async (sent) => {
   const env = mk(); await call(env, good()); const stale = { ...rows(env)[0], receipt_status: "new" };
   assert.equal(await W.sendReceipt(env, stale), "sent"); assert.equal(sent.length, 1);
-  assert.deepEqual([W.MAX_PER_IP_DAY, W.MAX_MAIL_PER_ADDRESS_DAY, W.MAX_MAIL_PER_DAY], [20, 2, 20]);
+  assert.deepEqual([W.MAX_PER_IP_DAY, W.MAX_MAIL_PER_ADDRESS_DAY, W.MAX_MAIL_PER_IP_DAY, W.MAX_MAIL_PER_DAY], [20, 2, 5, 20]);
+}));
+test("one connection cannot use up the day's receipts, also from one IPv6 network", () => mail(async (sent) => {
+  const env = mk(); let ok = 0;
+  for (let i = 0; i < 30; i++) ok += (await call(env, good({ email: `v${i}@example.com` }), "2001:db8:0:7::" + (i + 1).toString(16))).b.ok === true;
+  assert.equal(ok, W.MAX_PER_IP_DAY); assert.equal(sent.length, W.MAX_MAIL_PER_IP_DAY);
+  assert.equal((await call(env, good(), "8.8.4.4")).b.receipt, "sent");
+  assert.equal(W.netOf("1.2.3.4"), "1.2.3.4"); assert.equal(W.netOf("2001:0db8::1"), W.netOf("2001:db8:0:0:9:9:9:9")); assert.notEqual(W.netOf("2001:db8:0:1::1"), W.netOf("2001:db8:0:2::1"));
 }));
 test("somebody else's key does not return their receipt", () => mail(async () => {
   const env = mk(), g = good(); await call(env, g); const r = await call(env, { ...g, email: "x@example.com", name: "Eve" });

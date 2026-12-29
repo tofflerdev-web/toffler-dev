@@ -3,12 +3,13 @@
 //  - it never touches `orders`, never calls PayPal, never refunds: the operator does that by hand
 //  - the browser never learns whether an order matched, and the receipt never contains the return address
 //  - it does not depend on MERCH_OPEN: the right outlives the tee run
-import { DESIGNS } from "./merch.js";
+import { DESIGNS, ipHash } from "./merch.js";
 
 export const CONTACT = "tofflerdev@proton.me";
 export const FROM = "toffler.dev <recesso@toffler.dev>";
 export const MAX_PER_IP_DAY = 20;
 export const MAX_MAIL_PER_ADDRESS_DAY = 2;
+export const MAX_MAIL_PER_IP_DAY = 5;     // one connection must not use up everybody's receipts
 export const MAX_MAIL_PER_DAY = 20;
 const DAY = 86_400_000;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -34,6 +35,15 @@ export function parse(b) {
   if (!Array.isArray(designs) || designs.length > 5 || designs.some((d) => typeof d !== "string" || !Object.hasOwn(DESIGNS, d))) return bad("designs");
   return { ok: true, key: b.key, name, email, paypal, designs: [...new Set(designs)], lang: b.lang === "it" ? "it" : "en" };
 }
+
+// IPv6 customers own a whole /64, so the limits count the /64, not the single address.
+export function netOf(ip) {
+  if (!ip.includes(":")) return ip;
+  const [a, b] = ip.toLowerCase().split("::"), l = a ? a.split(":") : [], r = b ? b.split(":") : [];
+  const g = b === undefined ? l : [...l, ...Array(Math.max(0, 8 - l.length - r.length)).fill("0"), ...r];
+  return g.slice(0, 4).map((x) => x.replace(/^0+(?=.)/, "")).join(":") + "::/64";
+}
+export const netHash = (request) => ipHash({ headers: { get: () => netOf(request.headers.get("CF-Connecting-IP") || "") } });
 
 // Returns { row, fresh } or null when this connection already sent MAX_PER_IP_DAY requests today.
 export async function save(db, w, ipHash, now = Date.now()) {
@@ -91,8 +101,9 @@ export async function sendReceipt(env, row, now = Date.now()) {
   const claim = await db.prepare(
     `UPDATE withdrawals SET receipt_status='sending' WHERE id=? AND receipt_status='new'
        AND (SELECT COUNT(*) FROM withdrawals w WHERE lower(w.email)=lower(?) AND w.receipt_status IN ('sending','sent') AND w.created_at>?) < ?
+       AND (SELECT COUNT(*) FROM withdrawals w WHERE w.ip_hash=? AND w.receipt_status IN ('sending','sent') AND w.created_at>?) < ?
        AND (SELECT COUNT(*) FROM withdrawals w WHERE w.receipt_status IN ('sending','sent') AND w.created_at>?) < ?`
-  ).bind(row.id, row.email, now - DAY, MAX_MAIL_PER_ADDRESS_DAY, now - DAY, MAX_MAIL_PER_DAY).run();
+  ).bind(row.id, row.email, now - DAY, MAX_MAIL_PER_ADDRESS_DAY, row.ip_hash, now - DAY, MAX_MAIL_PER_IP_DAY, now - DAY, MAX_MAIL_PER_DAY).run();
   if (claim.meta.changes !== 1) {
     await db.prepare("UPDATE withdrawals SET receipt_status='held' WHERE id=? AND receipt_status='new'").bind(row.id).run();
     return (await db.prepare("SELECT receipt_status AS s FROM withdrawals WHERE id=?").bind(row.id).first())?.s;

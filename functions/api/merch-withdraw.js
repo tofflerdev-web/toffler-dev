@@ -1,7 +1,7 @@
 // POST /api/merch-withdraw { key, name, email, paypal?, designs?, lang } - saves an online withdrawal statement, then emails the receipt.
 // Any answer without ok:true means NOT registered; the page then offers a ready-made email instead.
-import { sameOrigin, ipHash, json } from "../_lib/merch.js";
-import { parse, save, sendReceipt, receiptText } from "../_lib/withdraw.js";
+import { sameOrigin, json } from "../_lib/merch.js";
+import { parse, save, netHash, sendReceipt, receiptText } from "../_lib/withdraw.js";
 
 export async function onRequestPost({ request, env }) {
   if (!sameOrigin(request)) return json({ error: "forbidden" }, 403);
@@ -13,7 +13,7 @@ export async function onRequestPost({ request, env }) {
   const w = parse(body);
   if (!w.ok) return json({ error: w.error }, 400);
   let saved;
-  try { saved = await save(env.MERCH_DB, w, await ipHash(request)); }
+  try { saved = await save(env.MERCH_DB, w, await netHash(request)); }
   catch (e) { console.error("withdraw save: " + (e?.message || "error").slice(0, 120)); return json({ error: "unavailable" }, 503); }
   if (!saved) return json({ error: "too_many" }, 429);
   let status = saved.row.receipt_status;
