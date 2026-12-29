@@ -79,6 +79,7 @@ ul{margin:14px 0 0 18px;color:var(--dim)}
 .stock{display:inline-block;background:var(--lilac-soft);border-radius:999px;padding:5px 14px;font-weight:700;font-size:14px}
 .buy{display:block;text-align:center;text-decoration:none;margin-top:20px;border-radius:999px;padding:15px;font-weight:800;font-size:17px;background:var(--peach);color:#43241a;box-shadow:var(--shadow)}
 footer{text-align:center;color:var(--dim);font-size:14px}
+.wd{display:inline-block;margin:14px 0 4px;border:2px solid var(--peach);border-radius:999px;padding:10px 20px;font-weight:800;font-size:16px;color:var(--text);text-decoration:none;background:var(--panel)}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 </style>
 </head>
@@ -100,7 +101,7 @@ footer{text-align:center;color:var(--dim);font-size:14px}
   </div>
   <div class="card"><img src="${img}-print.jpg" width="900" height="900" loading="lazy" alt="Grafica della ${t.name}"></div>
 </main>
-<footer>${others}<br><a href="/privacy">privacy</a></footer>
+<footer>${others}<br><a class="wd" href="/merch/withdraw">Recedere dal contratto qui / Withdraw from contract here</a><br><a href="/privacy">privacy</a></footer>
 </div>
 <script>
 /* live stock: one pool of 35 for the whole run */

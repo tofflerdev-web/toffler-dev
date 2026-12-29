@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recesso / Withdrawal — toffler.dev</title>
+<meta name="robots" content="noindex, follow">
+<meta name="theme-color" content="#fffaf5">
+<style>
+:root{--bg:#fffaf5;--panel:#fff;--line:#f1e4dc;--text:#3d3440;--dim:#6b5d70;--peach:#f4a98f;--mint-soft:#dcf3ea;--rose-soft:#fde3e3;--blue:#2f6fd0;--shadow:0 10px 30px rgba(196,140,120,.14),0 2px 6px rgba(196,140,120,.08);color-scheme:light}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:ui-rounded,"SF Pro Rounded","Nunito","Quicksand","Segoe UI",system-ui,sans-serif;color:var(--text);line-height:1.55;min-height:100vh;background:var(--bg);padding:20px}
+main{max-width:560px;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-radius:26px;box-shadow:var(--shadow);padding:26px}
+.top{display:flex;justify-content:space-between;margin-bottom:14px;font-size:14px}a{color:var(--blue)}
+h1{font-size:26px;line-height:1.2;margin-bottom:8px}p{color:var(--dim);margin-top:10px}
+label,legend{display:block;font-weight:700;margin-top:18px}
+input[type=text],input[type=email]{width:100%;margin-top:6px;padding:13px 14px;border:2px solid var(--line);border-radius:16px;font:inherit;background:#fff;color:var(--text)}
+fieldset{border:0;margin-top:20px}.pick{display:flex;gap:10px;align-items:center;font-weight:500;margin-top:8px}.pick input{width:20px;height:20px}
+.hint{font-size:14px;margin-top:4px}
+button,.btn{display:block;width:100%;margin-top:20px;border:0;border-radius:999px;padding:15px;font:inherit;font-weight:800;font-size:17px;background:var(--peach);color:#43241a;cursor:pointer;text-align:center;text-decoration:none}
+button.soft{background:var(--line)}button:disabled{opacity:.6}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:15px;background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:14px}
+.ok,.bad{border-radius:16px;padding:12px 16px;margin-top:14px;color:var(--text)}.ok{background:var(--mint-soft)}.bad{background:var(--rose-soft)}
+[hidden]{display:none!important}:focus-visible{outline:3px solid var(--blue);outline-offset:2px}h1:focus{outline:none}
+@media print{.top,button,.btn{display:none!important}}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><a href="/merch/" data-t="back">← Torna al negozio</a><a href="#" id="lang">EN</a></div>
+<noscript><p class="bad">Per recedere scrivi a <a href="mailto:tofflerdev@proton.me?subject=Recesso%20%2F%20Withdrawal">tofflerdev@proton.me</a> con il tuo nome e l'ordine. / To withdraw, email us your name and order.</p></noscript>
+<section id="s1">
+  <h1 data-t="h1" tabindex="-1">Recedere dal contratto qui</h1>
+  <p data-t="intro"></p>
+  <form id="f" novalidate>
+    <label for="name" data-t="name"></label><input id="name" type="text" autocomplete="name" maxlength="100" required>
+    <label for="email" data-t="email"></label><input id="email" type="email" autocomplete="email" maxlength="254" required aria-describedby="eh"><p class="hint" id="eh" data-t="emailHint"></p>
+    <label for="paypal" data-t="paypal"></label><input id="paypal" type="text" autocomplete="off" maxlength="60" aria-describedby="ph"><p class="hint" id="ph" data-t="paypalHint"></p>
+    <fieldset><legend data-t="which"></legend><p class="hint" data-t="whichHint"></p>
+      <label class="pick"><input type="checkbox" value="ricebowl">Rice Bowl Tee #1</label>
+      <label class="pick"><input type="checkbox" value="maid">Maid Tee #2</label>
+      <label class="pick"><input type="checkbox" value="cheer">Cheer Tee #3</label>
+      <label class="pick"><input type="checkbox" value="noodle">Noodle Cup Tee #4</label>
+      <label class="pick"><input type="checkbox" value="logo">Toffler Logo Tee #5</label></fieldset>
+    <p class="bad" id="err" role="alert" hidden></p>
+    <button type="submit" data-t="next"></button>
+    <p class="hint"><a href="/merch/shipping#returns" data-t="terms"></a> · <a href="/privacy">privacy</a></p>
+  </form>
+</section>
+<section id="s2" hidden>
+  <h1 data-t="h2" tabindex="-1"></h1><pre id="review"></pre>
+  <button type="button" id="confirm" data-t="confirm"></button><button type="button" class="soft" id="edit" data-t="edit"></button>
+</section>
+<section id="s3" hidden>
+  <h1 data-t="h3" tabindex="-1"></h1><p class="ok" id="mailed"></p><pre id="receipt"></pre>
+  <button type="button" class="soft" id="print" data-t="print"></button>
+</section>
+<section id="s4" hidden>
+  <h1 data-t="h4" tabindex="-1"></h1><p class="bad" id="why"></p>
+  <a class="btn" id="mail" href="mailto:tofflerdev@proton.me" data-t="mail"></a><button type="button" class="soft" id="retry" data-t="retry"></button>
+</section>
+</main>
+<script>
+(function(){
+"use strict";
+var T={it:{back:"← Torna al negozio",h1:"Recedere dal contratto qui",intro:"Hai 14 giorni dalla consegna per cambiare idea, senza dare spiegazioni. Compila qui, controlla e conferma: ti mandiamo subito una ricevuta.",
+ name:"Nome e cognome",email:"Email per la conferma",emailHint:"Mandiamo qui la ricevuta del recesso.",paypal:"Numero PayPal (facoltativo)",paypalHint:"Ci aiuta a trovare l'ordine. È nell'email di PayPal.",
+ which:"Quali maglie?",whichHint:"Non scegliere nulla per recedere da tutto l'ordine.",next:"Continua",terms:"Condizioni di reso",
+ h2:"Controlla e conferma",confirm:"Conferma recesso",edit:"Modifica",whole:"tutto l'ordine",tees:"Maglie",stmt:"Recedo dal contratto di acquisto concluso su toffler.dev.",wait:"Invio in corso…",
+ h3:"Recesso ricevuto",sent:"Ti abbiamo mandato la ricevuta per email. Se non la vedi, controlla lo spam.",delayed:"La tua dichiarazione è registrata, ma l'email di ricevuta è in ritardo: te la mandiamo appena possibile. Intanto salva o stampa questa pagina.",print:"Stampa o salva",
+ h4:"Recesso NON registrato",mail:"Invia per email",retry:"Riprova",net:"Non siamo riusciti a registrare la tua dichiarazione. Riprova, oppure inviala per email: vale allo stesso modo.",many:"Troppe richieste da questa connessione oggi. Invia la dichiarazione per email: vale allo stesso modo.",
+ bad_name:"Scrivi il tuo nome e cognome.",bad_email:"Controlla l'indirizzo email.",bad_other:"Controlla i dati inseriti.",subj:"Recesso dal contratto"},
+en:{back:"← Back to the shop",h1:"Withdraw from contract here",intro:"You have 14 days from delivery to change your mind, without giving a reason. Fill this in, check it and confirm: we send you a receipt right away.",
+ name:"Full name",email:"Email for the confirmation",emailHint:"We send the withdrawal receipt here.",paypal:"PayPal number (optional)",paypalHint:"It helps us find the order. It is in the email from PayPal.",
+ which:"Which tees?",whichHint:"Choose nothing to withdraw from the whole order.",next:"Continue",terms:"Return terms",
+ h2:"Check and confirm",confirm:"Confirm withdrawal",edit:"Change",whole:"the whole order",tees:"Tees",stmt:"I withdraw from the purchase contract concluded on toffler.dev.",wait:"Sending…",
+ h3:"Withdrawal received",sent:"We emailed you the receipt. If you cannot see it, check your spam folder.",delayed:"Your statement is registered, but the receipt email is delayed: we will send it as soon as possible. Meanwhile, save or print this page.",print:"Print or save",
+ h4:"Withdrawal NOT registered",mail:"Send by email",retry:"Try again",net:"We could not register your statement. Try again, or send it by email: it counts just the same.",many:"Too many requests from this connection today. Send your statement by email: it counts just the same.",
+ bad_name:"Enter your full name.",bad_email:"Check the email address.",bad_other:"Check the details you entered.",subj:"Withdrawal from contract"}};
+var $=function(i){return document.getElementById(i)},lang=(navigator.language||"it").slice(0,2)==="it"?"it":"en",step=1,key=null,data=null,last=null,busy=false;
+function uuid(){if(crypto.randomUUID)return crypto.randomUUID();var b=crypto.getRandomValues(new Uint8Array(16));b[6]=b[6]&15|64;b[8]=b[8]&63|128;return Array.from(b,function(x,i){return([4,6,8,10].indexOf(i)>=0?"-":"")+("0"+x.toString(16)).slice(-2)}).join("")}
+function read(){return{name:$("name").value.trim(),email:$("email").value.trim(),paypal:$("paypal").value.trim(),designs:Array.from(document.querySelectorAll(".pick input:checked"),function(e){return e.value})}}
+function names(d){return d.designs.map(function(v){return document.querySelector('.pick input[value="'+v+'"]').parentNode.textContent.trim()}).join(", ")||T[lang].whole}
+function statement(d){var t=T[lang];return[t.stmt,t.tees+": "+names(d),t.name+": "+d.name,t.email+": "+d.email].concat(d.paypal?["PayPal: "+d.paypal]:[]).join("\n")}
+function show(n,focus){step=n;[1,2,3,4].forEach(function(i){$("s"+i).hidden=i!==n});if(focus){var h=$("s"+n).querySelector("h1");h.focus();scrollTo(0,0)}}
+function paint(){var t=T[lang];document.documentElement.lang=lang;$("lang").textContent=lang==="it"?"EN":"IT";
+  document.querySelectorAll("[data-t]").forEach(function(e){e.textContent=t[e.dataset.t]});
+  if(data){$("review").textContent=statement(data);$("mail").href="mailto:tofflerdev@proton.me?subject="+encodeURIComponent(t.subj)+"&body="+encodeURIComponent(statement(data))}
+  if(last&&last.ok){$("mailed").textContent=t[last.receipt==="sent"?"sent":"delayed"];$("receipt").textContent=last.text}
+  if(last&&!last.ok)$("why").textContent=last.error==="too_many"?t.many:t.net;
+  $("err").hidden=true;if(busy)$("confirm").textContent=t.wait}
+function err(k){$("err").textContent=T[lang][k]||T[lang].bad_other;$("err").hidden=false}
+$("lang").onclick=function(e){e.preventDefault();lang=lang==="it"?"en":"it";paint()};
+$("f").onsubmit=function(e){e.preventDefault();var d=read();
+  if(!d.name){err("bad_name");$("name").focus();return}
+  if(!/^\S+@\S+\.\S+$/.test(d.email)){err("bad_email");$("email").focus();return}
+  if(!data||JSON.stringify(d)!==JSON.stringify(data))key=uuid();   /* same data = same request: a retry can never register twice */
+  data=d;last=null;paint();show(2,true)};
+$("edit").onclick=function(){show(1,true)};
+$("print").onclick=function(){print()};
+function send(){if(busy)return;busy=true;$("confirm").disabled=$("edit").disabled=$("retry").disabled=true;paint();
+  fetch("/api/merch-withdraw",{method:"POST",headers:{"Content-Type":"application/json"},cache:"no-store",body:JSON.stringify({key:key,lang:lang,name:data.name,email:data.email,paypal:data.paypal,designs:data.designs})})
+  .then(function(r){return r.json()}).catch(function(){return{error:"network"}}).then(function(r){
+    busy=false;$("confirm").disabled=$("edit").disabled=$("retry").disabled=false;last=r&&typeof r==="object"?r:{error:"network"};paint();
+    if(last.ok===true)show(3,true);else if(/^bad_(name|email|designs)$/.test(last.error)){show(1,true);err(last.error)}else show(4,true)})}
+$("confirm").onclick=send;$("retry").onclick=send;
+paint();
+})();
+</script>
+</body>
+</html>
