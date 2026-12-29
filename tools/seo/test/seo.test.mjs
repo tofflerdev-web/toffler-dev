@@ -49,9 +49,8 @@ test("tee offers carry the return policy and delivery time that the shipping pag
       returnMethod: "https://schema.org/ReturnByMail", returnFees: "https://schema.org/ReturnFeesCustomerResponsibility" });
     assert.deepEqual(o.shippingDetails.map((s) => s.shippingDestination.addressCountry), LD_COUNTRIES);
     for (const s of o.shippingDetails) {
-      if (s.shippingDestination.addressCountry === "IT") { assert.equal(s.deliveryTime, undefined, "Italy time not confirmed"); continue; }
       const q = (a, b) => ({ "@type": "QuantitativeValue", minValue: a, maxValue: b, unitCode: "DAY" });
-      assert.deepEqual(s.deliveryTime, { "@type": "ShippingDeliveryTime", handlingTime: q(0, 1), transitTime: q(7, 14) });
+      assert.deepEqual(s.deliveryTime, { "@type": "ShippingDeliveryTime", handlingTime: q(0, 1), transitTime: s.shippingDestination.addressCountry === "IT" ? q(2, 5) : q(7, 14) });
     }
     assert.equal(h.match(/href="\/merch\/shipping#returns"/g)?.length, 2, "IT and EN link");
   }
@@ -63,7 +62,7 @@ test("shipping page: both languages have the same texts, each with a place on th
   assert.match(s, /<section id="returns">/); assert.match(s, /href="mailto:tofflerdev@proton\.me"/);
   assert.match(T.it.r1, /14 giorni dalla consegna/); assert.match(T.en.r1, /14 days from delivery/);
   assert.match(T.it.r3, /a tuo carico/); assert.match(T.en.r3, /You pay the return postage/);
-  assert.match(T.it.n0, /1 a 2 settimane/); assert.match(T.en.n0, /1 to 2 weeks/);
+  assert.match(T.it.n0, /2-3 giorni lavorativi.*1 a 2 settimane/); assert.match(T.en.n0, /2-3 business days.*1 to 2 weeks/);
 });
 test("shop has its Italian heading and intro without JavaScript", () => {
   const s = rd("merch/index.html"), it = s.slice(s.indexOf("    it:{title:"));
