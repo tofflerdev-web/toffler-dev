@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import * as M from "../../../functions/_lib/merch.js";
-import { TEES, page } from "../build_tees.mjs";
+import { TEES, page, LD_COUNTRIES } from "../build_tees.mjs";
 import { render } from "../build_portfolio_it.mjs";
 const root = new URL("../../../", import.meta.url);
 const rd = (f) => readFileSync(new URL(f, root), "utf8");
@@ -39,6 +39,31 @@ test("each design has an up-to-date page, sitemap entry and matching offer", () 
     assert.ok(shop.includes(`url:"/merch/${t.slug}"`)); assert.ok(shop.includes(`<h2><a href="/merch/${t.slug}">`), "static card");
     assert.ok(statSync(new URL(`merch/img/tee${t.n}-og.jpg`, root)).size > 20000);
   }
+});
+test("tee offers carry the return policy and delivery time that the shipping page states", () => {
+  assert.ok(LD_COUNTRIES.length <= 50); for (const c of LD_COUNTRIES) assert.ok(M.WORLD.includes(c), c);
+  for (const t of Object.values(TEES)) {
+    const h = rd(`merch/${t.slug}.html`), o = JSON.parse(h.match(/id="ld">(.*?)<\/script>/)[1]).offers, r = o.hasMerchantReturnPolicy;
+    assert.deepEqual(r, { "@type": "MerchantReturnPolicy", applicableCountry: LD_COUNTRIES,
+      returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow", merchantReturnDays: 14,
+      returnMethod: "https://schema.org/ReturnByMail", returnFees: "https://schema.org/ReturnFeesCustomerResponsibility" });
+    assert.deepEqual(o.shippingDetails.map((s) => s.shippingDestination.addressCountry), LD_COUNTRIES);
+    for (const s of o.shippingDetails) {
+      if (s.shippingDestination.addressCountry === "IT") { assert.equal(s.deliveryTime, undefined, "Italy time not confirmed"); continue; }
+      const q = (a, b) => ({ "@type": "QuantitativeValue", minValue: a, maxValue: b, unitCode: "DAY" });
+      assert.deepEqual(s.deliveryTime, { "@type": "ShippingDeliveryTime", handlingTime: q(0, 1), transitTime: q(7, 14) });
+    }
+    assert.equal(h.match(/href="\/merch\/shipping#returns"/g)?.length, 2, "IT and EN link");
+  }
+});
+test("shipping page: both languages have the same texts, each with a place on the page, and the return terms", () => {
+  const s = rd("merch/shipping.html"), T = new Function("return " + s.match(/var T=(\{[\s\S]*?\}\});?\n/)[1])();
+  assert.deepEqual(Object.keys(T.it).sort(), Object.keys(T.en).sort());
+  for (const k of Object.keys(T.it)) { assert.equal(s.split(`id="${k}"`).length, 2, k); assert.ok(T.it[k] && T.en[k], k); }
+  assert.match(s, /<section id="returns">/); assert.match(s, /href="mailto:tofflerdev@proton\.me"/);
+  assert.match(T.it.r1, /14 giorni dalla consegna/); assert.match(T.en.r1, /14 days from delivery/);
+  assert.match(T.it.r3, /a tuo carico/); assert.match(T.en.r3, /You pay the return postage/);
+  assert.match(T.it.n0, /1 a 2 settimane/); assert.match(T.en.n0, /1 to 2 weeks/);
 });
 test("shop has its Italian heading and intro without JavaScript", () => {
   const s = rd("merch/index.html"), it = s.slice(s.indexOf("    it:{title:"));
