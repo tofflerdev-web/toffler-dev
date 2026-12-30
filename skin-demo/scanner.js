@@ -4,7 +4,7 @@
 // Phase 2: analyse() will POST the photo to our own server-side relay (the API key lives
 // there, never in the page). The screens in app.js stay the same.
 
-import { PROFILES, REJECTION_BODIES } from "./mock-data.js?v=21";
+import { PROFILES, REJECTION_BODIES } from "./mock-data.js?v=22";
 
 export const METRICS = [
   "texture", "pores", "redness", "oiliness", "fineLines", "firmness",
@@ -33,7 +33,9 @@ export const SKIN_TYPE_VALUES = ["normal", "dry", "oily", "combination", "sensit
 export const API_OPTIONS = Object.freeze({ include_confidence: true, include_text: false });
 
 export const MAX_UPLOAD_BYTES = 4 * 1024 * 1024; // API limit: 4 MB decoded
-export const TARGET_LONG_SIDE = 1600;             // guide 9.5: resize to ~1200-1600 px
+// The guide suggests 1200-1600 px, but also a face at least 800 px wide: an upright phone photo
+// cut to 1600 is only ~900 px wide in total, so the face came out too small and fine detail was lost.
+export const TARGET_LONG_SIDE = 2400;
 
 // Score bands (guide 5.1).
 export function band(score) {
@@ -51,6 +53,29 @@ export function confidenceLevel(c) {
   if (c >= 0.65) return "medium";
   if (c >= 0.4) return "low";
   return "verylow";
+}
+
+// Is this scan good enough to show as a report? The engine answers 200 even when it could hardly
+// read the photo. Three or more unreadable metrics, or half of them unreadable/uncertain = retake.
+export function photoVerdict(data) {
+  const m = data.analysis.metrics, q = (data.engineMeta && data.engineMeta.imageQuality) || {};
+  const levels = METRICS.map((id) => confidenceLevel(m[id].confidence));
+  const unread = levels.filter((l) => l === "verylow").length;
+  const unsure = levels.filter((l) => l === "low").length;
+  const n = (v) => typeof v === "number";
+  // Numbers from the guide (4.2, 6.4): face 800 px, exposure 0.47-0.67, rejection at ~0.10 clipped.
+  let tip = "sharp";
+  if (q.underEyeObstructed) tip = "glasses";
+  else if ((n(q.clippedSkinFraction) && q.clippedSkinFraction > 0.05) || (n(q.exposure) && q.exposure > 0.67)) tip = "bright";
+  else if (n(q.exposure) && q.exposure < 0.47) tip = "dark";
+  else if (n(q.faceWidthPx) && q.faceWidthPx < 800) tip = "closer";
+  return { ok: unread < 3 && unread + unsure < 6, tip, unread, unsure };
+}
+
+// "Dry" skin with a usable "oily" reading contradicts itself: say it is not clear instead of picking one.
+export function skinTypeClear(a) {
+  const o = a.metrics.oiliness;
+  return !(a.cosmeticSkinType === "dry" && confidenceLevel(o.confidence) !== "verylow" && /^(very )?oily$/.test(o.label));
 }
 
 // Map a 400 rejection to one of our own messages (we show our IT/EN text, not theirs).

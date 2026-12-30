@@ -2,7 +2,7 @@
 // Input is plain data built by app.js, so this file has no language logic and no DOM.
 // The visitor's photo is deliberately NOT part of the report.
 
-import { Page, buildPdf, wrap, textWidth } from "./pdf.js?v=21";
+import { Page, buildPdf, wrap, textWidth } from "./pdf.js?v=22";
 
 const C = {
   ink: "#3d3440", dim: "#85798a", line: "#f1e4dc", bg2: "#fdf1ea",
@@ -86,7 +86,7 @@ export function buildReport(d) {
   p.text(d.title, M, 56, { size: 28, bold: true, color: C.white });
   p.text(d.sub, M, 76, { size: 11, color: C.white });
   p.text(`${d.dateLabel}: ${d.date}`, M + W, 76, { size: 11, color: C.white, align: "right" });
-  pill(p, d.tag, M, 90, d.demo ? { fill: C.butter, ink: C.butterInk } : { fill: C.mint, ink: C.mintInk });
+  pill(p, d.tag, M, 90, d.demo || d.partial ? { fill: C.butter, ink: C.butterInk } : { fill: C.mint, ink: C.mintInk });
 
   // score ring + overall
   const bc = bandColor(d.band);
@@ -109,16 +109,16 @@ export function buildReport(d) {
   const colW = (W - 26) / 2;
   d.metrics.forEach((m, i) => {
     const col = i % 2, row = Math.floor(i / 2);
-    const x = M + col * (colW + 26), y = 388 + row * 38;
+    const x = M + col * (colW + 26), y = 388 + row * 44;
     p.text(m.name, x, y, { size: 10.5, bold: true });
     p.text(m.value, x + colW, y, { size: 9.5, color: m.muted ? C.dim : C.dim, align: "right" });
     p.rect(x, y + 7, colW, 8, { fill: C.bg2, r: 4 });
     if (m.fill > 0) p.rect(x, y + 7, Math.max(8, (colW * m.fill) / 100), 8, { fill: bandColor(m.band), r: 4 });
-    if (m.note) p.text(m.note, x, y + 27, { size: 8, color: "#a0672f" });
+    if (m.note) p.text(m.note, x, y + 25, { size: 8, color: "#a0672f" });
   });
 
   // strengths / concerns
-  const by = 388 + 6 * 38 + 14;
+  const by = 388 + 6 * 44 + 6;
   p.text(d.strengthsTitle, M, by, { size: 12, bold: true });
   chips(p, d.strengths, M, by + 10, colW, { fill: C.mintSoft, ink: "#2f7a62" });
   p.text(d.concernsTitle, M + colW + 26, by, { size: 12, bold: true });

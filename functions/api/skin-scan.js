@@ -150,7 +150,8 @@ export async function handle(request, env) {
         ...(views ? { views } : {}),
         engineMeta: {
           version: str(data.data.engineMeta && data.data.engineMeta.version, 30),
-          imageQuality: { qualityConfidence: num(iq.qualityConfidence), underEyeObstructed: iq.underEyeObstructed === true },
+          imageQuality: { qualityConfidence: num(iq.qualityConfidence), underEyeObstructed: iq.underEyeObstructed === true,
+            faceWidthPx: num(iq.faceWidthPx), sharpness: num(iq.sharpness), exposure: num(iq.exposure), clippedSkinFraction: num(iq.clippedSkinFraction) },
         },
       },
     });

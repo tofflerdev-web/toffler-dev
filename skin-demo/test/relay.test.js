@@ -55,7 +55,7 @@ test("happy path: fixed upstream, key server-side, options forced, whitelisted a
   assert.equal(body.success, true);
   assert.ok(!("quota" in body.data), "quota stripped");
   assert.ok(!("primaryConcerns" in body.data.analysis), "unlisted fields stripped");
-  assert.deepEqual(Object.keys(body.data.engineMeta.imageQuality).sort(), ["qualityConfidence", "underEyeObstructed"]);
+  assert.deepEqual(Object.keys(body.data.engineMeta.imageQuality).sort(), ["clippedSkinFraction", "exposure", "faceWidthPx", "qualityConfidence", "sharpness", "underEyeObstructed"]);
   assert.equal(Object.keys(body.data.analysis.metrics).length, 12);
   assert.equal(res.headers.get("Cache-Control"), "no-store");
   assert.equal(res.headers.get("X-Upstream-Secret-Header"), null);
