@@ -143,3 +143,12 @@ test("missing Turnstile secret fails closed with 503", async () => {
   assert.equal(res.status, 503);
   assert.equal(upstream.length, 0);
 });
+
+test("bot check sits on the screen that is visible while it runs", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const html = (await readFile(new URL("../index.html", import.meta.url), "utf8")).replace(/<!--[\s\S]*?-->/g, "");
+  const at = html.indexOf('id="ts"');
+  const screen = [...html.slice(0, at).matchAll(/id="screen-(\w+)"/g)].at(-1)[1];
+  assert.equal(html.split('id="ts"').length, 2);
+  assert.equal(screen, "analysing");
+});

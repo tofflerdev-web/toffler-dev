@@ -4,7 +4,7 @@
 // Phase 2: analyse() will POST the photo to our own server-side relay (the API key lives
 // there, never in the page). The screens in app.js stay the same.
 
-import { PROFILES, REJECTION_BODIES } from "./mock-data.js?v=19";
+import { PROFILES, REJECTION_BODIES } from "./mock-data.js?v=21";
 
 export const METRICS = [
   "texture", "pores", "redness", "oiliness", "fineLines", "firmness",

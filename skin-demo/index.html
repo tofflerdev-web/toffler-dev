@@ -7,8 +7,8 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#fffaf5">
 <title>Skin demo - toffler.dev</title>
-<link rel="stylesheet" href="style.css?v=20">
-<script type="module" src="app.js?v=20"></script>
+<link rel="stylesheet" href="style.css?v=21">
+<script type="module" src="app.js?v=21"></script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 </head>
 <body>
@@ -60,7 +60,6 @@
       <div class="oval" aria-hidden="true"></div>
     </div>
     <p class="warn" id="capture-msg" role="alert" hidden></p>
-    <div id="ts" class="ts"></div>
     <div class="row wrap">
       <button type="button" class="btn primary" id="btn-camera" data-i18n="openCamera"></button>
       <button type="button" class="btn primary" id="btn-snap" hidden data-i18n="snapPhoto"></button>
@@ -80,6 +79,9 @@
       <li data-i18n="step3"></li>
       <li data-i18n="step4"></li>
     </ol>
+    <!-- The bot check must sit on the screen that is visible while it runs: a person may have to tick it. -->
+    <p class="note" id="ts-hint" role="status" data-i18n="botHint" hidden></p>
+    <div id="ts" class="ts"></div>
   </section>
 
   <!-- 5. Results -->
@@ -183,7 +185,7 @@
   <!-- 6. Rejected photo / error -->
   <section class="card screen" id="screen-error" hidden>
     <div class="blob sad" aria-hidden="true"></div>
-    <h2 data-i18n="errorTitle"></h2>
+    <h2 id="error-title" data-i18n="errorTitle"></h2>
     <p id="error-text"></p>
     <button type="button" class="btn primary" data-go="capture" data-i18n="retake"></button>
   </section>
