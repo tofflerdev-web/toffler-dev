@@ -86,7 +86,7 @@ export function buildReport(d) {
   p.text(d.title, M, 56, { size: 28, bold: true, color: C.white });
   p.text(d.sub, M, 76, { size: 11, color: C.white });
   p.text(`${d.dateLabel}: ${d.date}`, M + W, 76, { size: 11, color: C.white, align: "right" });
-  pill(p, d.tag, M, 90, d.demo ? { fill: C.butter, ink: C.butterInk } : { fill: C.mint, ink: C.mintInk });
+  pill(p, d.tag, M, 90, d.demo || d.partial ? { fill: C.butter, ink: C.butterInk } : { fill: C.mint, ink: C.mintInk });
 
   // score ring + overall
   const bc = bandColor(d.band);

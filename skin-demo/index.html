@@ -98,6 +98,7 @@
       <div>
         <h2 data-i18n="resultsTitle"></h2>
         <p class="sim-tag done-tag" id="results-done" hidden data-i18n="resultsDone"></p>
+        <p class="sim-tag" id="results-partial" hidden data-i18n="resultsPartial"></p>
         <p class="sim-tag" id="results-sim" hidden data-i18n="resultsSim"></p>
         <p><span data-i18n="overall"></span>: <strong id="score-band"></strong></p>
         <p><span data-i18n="skinType"></span>: <strong id="skin-type"></strong></p>
@@ -189,7 +190,7 @@
     <p id="error-text"></p>
     <p class="note" id="error-stats" hidden></p>
     <div class="row wrap">
-      <button type="button" class="btn primary" data-go="capture" data-i18n="retake"></button>
+      <button type="button" class="btn primary" id="btn-retake" data-go="capture" data-i18n="retake"></button>
       <button type="button" class="btn ghost" id="btn-partial" data-i18n="seePartial" hidden></button>
     </div>
   </section>

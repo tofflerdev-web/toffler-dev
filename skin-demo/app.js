@@ -129,19 +129,23 @@ function snap() {
   c.toBlob((blob) => { if (blob) prepareAndAnalyse(blob); }, "image/jpeg", 0.92);
 }
 
-// ---------- photo: shrink to <= 1600 px long side, JPEG, <= 4 MB ----------
+// ---------- photo: shrink to TARGET_LONG_SIDE, JPEG, about 1.2 MB ----------
 async function shrink(blob) {
   const bmp = await createImageBitmap(blob);
-  const scale = Math.min(1, TARGET_LONG_SIDE / Math.max(bmp.width, bmp.height));
-  const c = document.createElement("canvas");
-  c.width = Math.round(bmp.width * scale);
-  c.height = Math.round(bmp.height * scale);
-  c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+  const long = Math.max(bmp.width, bmp.height);
+  let out;
+  // Keep the pixels, trim the bytes first: the relay has a 10 ms CPU budget and ~1.5 MB already takes most of it.
+  for (const [side, q] of [[TARGET_LONG_SIDE, 0.9], [TARGET_LONG_SIDE, 0.8], [TARGET_LONG_SIDE, 0.72], [1600, 0.72]]) {
+    const scale = Math.min(1, side / long);
+    const c = document.createElement("canvas");
+    c.width = Math.round(bmp.width * scale);
+    c.height = Math.round(bmp.height * scale);
+    c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+    out = await new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error("encode"))), "image/jpeg", q));
+    c.width = c.height = 0; // give the memory back at once (older phones)
+    if (out.size <= 1_200_000) break;
+  }
   bmp.close?.();
-  const encode = (q) => new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error("encode"))), "image/jpeg", q));
-  // Keep the pixels, trim the bytes: the relay has a 10 ms CPU budget and ~1.5 MB already takes most of it.
-  let out = await encode(0.9);
-  for (const q of [0.82, 0.74]) if (out.size > 1_200_000) out = await encode(q);
   return out;
 }
 
@@ -240,9 +244,12 @@ async function runAnalysis(img) {
     // Real scan: "AI SCAN COMPLETE". A ?mock= demo still says DEMO DATA, so invented numbers never pass as a real scan.
     $("results-done").hidden = !!res.body.simulated;
     $("results-sim").hidden = !res.body.simulated;
+    const v = photoVerdict(res.body.data);
+    state.partial = !v.ok; // a report the engine could hardly read says so everywhere: tag, Mina, PDF
+    if (state.partial) $("results-done").hidden = true;
+    $("results-partial").hidden = !state.partial;
     renderResults(state.result);
     $("chat").hidden = true; $("btn-chat").hidden = false;
-    const v = photoVerdict(res.body.data);
     if (v.ok) { state.error = null; show("results"); }
     else showError({ weak: v, q: (res.body.data.engineMeta && res.body.data.engineMeta.imageQuality) || {} });
   } else {
@@ -267,7 +274,8 @@ function paintError() {
   // Small technical line: what to send us (or the engine's makers) when a photo keeps failing.
   $("error-stats").hidden = !weak;
   $("error-stats").textContent = weak ? `${px ? Math.round(q.faceWidthPx) : "?"} px · s ${q.sharpness ?? "?"} · e ${q.exposure ?? "?"} · q ${q.qualityConfidence ?? "?"} · ${weak.unread}+${weak.unsure}/12` : "";
-  $("btn-partial").hidden = !weak;
+  if (weak && state.demo) $("error-stats").textContent = `${t("resultsSim")} · ${$("error-stats").textContent}`;
+  $("btn-partial").hidden = !weak || weak.unread === METRICS.length;
 }
 
 // ---------- results ----------
@@ -342,6 +350,7 @@ function minaVars(a) {
   return { score: a.overallHealthScore, best: name(best), bestScore, weak: name(weak || best) };
 }
 function minaLine(a) {
+  if (state.partial) return t("minaPartial");
   const mood = moodFor(a.overallHealthScore);
   return fill(t("mina" + mood[0].toUpperCase() + mood.slice(1)), minaVars(a));
 }
@@ -423,7 +432,7 @@ function buildReportData() {
     lang: L,
     title: t("pdfTitle"), sub: t("pdfSub"), dateLabel: t("pdfDate"),
     date: now.toLocaleDateString(L === "it" ? "it-IT" : "en-GB"), dateObj: now,
-    tag: state.demo ? t("resultsSim") : t("resultsDone"), demo: state.demo, demoNote: t("pdfDemoNote"),
+    tag: state.demo ? t("resultsSim") : state.partial ? t("resultsPartial") : t("resultsDone"), demo: state.demo, partial: state.partial, demoNote: t("pdfDemoNote"),
     score: a.overallHealthScore, band: bandKey, bandText: BANDS[L][bandKey], overallLabel: t("overall"),
     skinTypeLabel: t("skinType"), skinType: (skinTypeClear(a) ? SKIN_TYPES[L][a.cosmeticSkinType] || a.cosmeticSkinType : t("typeUnclear")),
     mood: moodFor(a.overallHealthScore), minaName: t("minaName"), minaRole: t("minaRole"), minaText: minaLine(a),
@@ -567,6 +576,7 @@ function init() {
   $("btn-pdf").addEventListener("click", downloadPdf);
   $("btn-chat-close").addEventListener("click", () => { $("chat").hidden = true; $("btn-chat").hidden = false; });
   for (const b of document.querySelectorAll("[data-q]")) b.addEventListener("click", () => ask(b.dataset.q));
+  $("btn-retake").addEventListener("click", () => { state.error = null; resetAll(); });
   $("btn-again").addEventListener("click", () => { resetAll(); show("capture"); });
   $("btn-delete").addEventListener("click", () => { resetAll(); show("intro"); toast(t("photoDeleted")); });
   window.addEventListener("pagehide", resetAll);
