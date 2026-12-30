@@ -7,8 +7,8 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#fffaf5">
 <title>Skin demo - toffler.dev</title>
-<link rel="stylesheet" href="style.css?v=21">
-<script type="module" src="app.js?v=21"></script>
+<link rel="stylesheet" href="style.css?v=22">
+<script type="module" src="app.js?v=22"></script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 </head>
 <body>
@@ -187,7 +187,11 @@
     <div class="blob sad" aria-hidden="true"></div>
     <h2 id="error-title" data-i18n="errorTitle"></h2>
     <p id="error-text"></p>
-    <button type="button" class="btn primary" data-go="capture" data-i18n="retake"></button>
+    <p class="note" id="error-stats" hidden></p>
+    <div class="row wrap">
+      <button type="button" class="btn primary" data-go="capture" data-i18n="retake"></button>
+      <button type="button" class="btn ghost" id="btn-partial" data-i18n="seePartial" hidden></button>
+    </div>
   </section>
 
   <p class="toast" id="toast" role="status" hidden></p>

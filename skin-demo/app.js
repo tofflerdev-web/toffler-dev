@@ -4,14 +4,14 @@
 
 import {
   STRINGS, METRIC_NAMES, SKIN_TYPES, BANDS, TIPS, REJECTIONS, LANGS, fill, labelText, PHOTOTYPE_TEXT, UV_KEYS,
-} from "./strings.js?v=21";
-import { drawMina, moodFor, highlights } from "./mina.js?v=21";
-import { PHOTOTYPES, DEFAULT_PHOTOTYPE, UV_LEVELS, DEFAULT_UV, SPF_OPTIONS, sunAdvice } from "./sun.js?v=21";
-import { buildReport } from "./report.js?v=21";
+} from "./strings.js?v=22";
+import { drawMina, moodFor, highlights } from "./mina.js?v=22";
+import { PHOTOTYPES, DEFAULT_PHOTOTYPE, UV_LEVELS, DEFAULT_UV, SPF_OPTIONS, sunAdvice } from "./sun.js?v=22";
+import { buildReport } from "./report.js?v=22";
 import {
-  analyse, analyseReal, band, confidenceLevel, rejectionReason, summarise, METRICS,
+  analyse, analyseReal, band, confidenceLevel, photoVerdict, rejectionReason, skinTypeClear, summarise, METRICS,
   MAX_UPLOAD_BYTES, TARGET_LONG_SIDE,
-} from "./scanner.js?v=21";
+} from "./scanner.js?v=22";
 
 const LANG_KEY = "toffler-skin-lang";
 // Cloudflare Turnstile (bot check). The site key is public by design; the secret lives in the relay.
@@ -59,10 +59,7 @@ function setLang(lang) {
   renderSun();
   if (state.result) renderResults(state.result);
   if (!$("chat").hidden && state.result) rerenderChat();
-  const err = $("error-text");
-  if (!$("screen-error").hidden) {
-    err.textContent = err.dataset.reason ? REJECTIONS[lang][err.dataset.reason] : t(err.dataset.err || "errGeneric");
-  }
+  if (state.error) paintError();
 }
 
 // ---------- screens ----------
@@ -96,7 +93,7 @@ async function openCamera() {
   }
   try {
     state.stream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: "user", width: { ideal: 1920 }, height: { ideal: 1080 } },
+      video: { facingMode: "user", width: { ideal: 2560 }, height: { ideal: 1920 } },
       audio: false,
     });
     const v = $("video");
@@ -141,7 +138,11 @@ async function shrink(blob) {
   c.height = Math.round(bmp.height * scale);
   c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
   bmp.close?.();
-  return new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error("encode"))), "image/jpeg", 0.9));
+  const encode = (q) => new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error("encode"))), "image/jpeg", q));
+  // Keep the pixels, trim the bytes: the relay has a 10 ms CPU budget and ~1.5 MB already takes most of it.
+  let out = await encode(0.9);
+  for (const q of [0.82, 0.74]) if (out.size > 1_200_000) out = await encode(q);
+  return out;
 }
 
 async function onFile(ev) {
@@ -176,6 +177,7 @@ let tsCode = ""; // why the last check failed, shown small on the error screen
 function tsSettle(tok) { $("ts-hint").hidden = true; if (tsWaiter) { const w = tsWaiter; tsWaiter = null; w(tok); } }
 async function getTurnstileToken() {
   tsCode = "";
+  $("ts-hint").hidden = true;
   // The Cloudflare script loads async: on a slow phone it may arrive after the photo.
   for (let i = 0; i < 40 && !window.turnstile; i++) await new Promise((r) => setTimeout(r, 250));
   return new Promise((resolve) => {
@@ -240,19 +242,32 @@ async function runAnalysis(img) {
     $("results-sim").hidden = !res.body.simulated;
     renderResults(state.result);
     $("chat").hidden = true; $("btn-chat").hidden = false;
-    show("results");
+    const v = photoVerdict(res.body.data);
+    if (v.ok) { state.error = null; show("results"); }
+    else showError({ weak: v, q: (res.body.data.engineMeta && res.body.data.engineMeta.imageQuality) || {} });
   } else {
     forgetPhoto();
     const reason = res.status === 400 ? rejectionReason(res.body) : null;
     const isBot = res.status === 403 && res.body && res.body.error && res.body.error.code === "BOT_CHECK";
     const errKey = isBot ? "errBot" : res.status === 429 ? "errBusy" : res.status === 503 ? "errUnavailable" : "errGeneric";
-    $("error-title").dataset.i18n = isBot ? "errBotTitle" : "errorTitle";
-    $("error-title").textContent = t($("error-title").dataset.i18n);
-    $("error-text").textContent = reason ? REJECTIONS[state.lang][reason] : t(errKey) + (isBot && tsCode ? ` (${tsCode})` : "");
-    $("error-text").dataset.reason = reason || "";
-    $("error-text").dataset.err = errKey;
-    show("error");
+    showError({ reason, errKey, code: isBot ? tsCode : "" });
   }
+}
+
+function showError(e) { state.error = e; paintError(); show("error"); }
+
+// Drawn from state, so a language switch keeps the tip and the code.
+function paintError() {
+  const { weak, q, reason, errKey, code } = state.error;
+  const title = weak ? "weakTitle" : errKey === "errBot" ? "errBotTitle" : "errorTitle";
+  $("error-title").dataset.i18n = title;
+  $("error-title").textContent = t(title);
+  $("error-text").textContent = weak ? t("weak_" + weak.tip) : reason ? REJECTIONS[state.lang][reason] : t(errKey) + (code ? ` (${code})` : "");
+  const px = weak && typeof q.faceWidthPx === "number";
+  // Small technical line: what to send us (or the engine's makers) when a photo keeps failing.
+  $("error-stats").hidden = !weak;
+  $("error-stats").textContent = weak ? `${px ? Math.round(q.faceWidthPx) : "?"} px · s ${q.sharpness ?? "?"} · e ${q.exposure ?? "?"} · q ${q.qualityConfidence ?? "?"} · ${weak.unread}+${weak.unsure}/12` : "";
+  $("btn-partial").hidden = !weak;
 }
 
 // ---------- results ----------
@@ -269,7 +284,7 @@ function renderResults(a) {
   $("photo").alt = t("resultsTitle");
   $("score").textContent = a.overallHealthScore;
   $("score-band").textContent = BANDS[L][band(a.overallHealthScore)];
-  $("skin-type").textContent = SKIN_TYPES[L][a.cosmeticSkinType] || a.cosmeticSkinType;
+  $("skin-type").textContent = (skinTypeClear(a) ? SKIN_TYPES[L][a.cosmeticSkinType] || a.cosmeticSkinType : t("typeUnclear"));
   const C = 2 * Math.PI * 52;
   const ring = $("ring-fg");
   ring.style.strokeDasharray = `${C}`;
@@ -410,7 +425,7 @@ function buildReportData() {
     date: now.toLocaleDateString(L === "it" ? "it-IT" : "en-GB"), dateObj: now,
     tag: state.demo ? t("resultsSim") : t("resultsDone"), demo: state.demo, demoNote: t("pdfDemoNote"),
     score: a.overallHealthScore, band: bandKey, bandText: BANDS[L][bandKey], overallLabel: t("overall"),
-    skinTypeLabel: t("skinType"), skinType: SKIN_TYPES[L][a.cosmeticSkinType] || a.cosmeticSkinType,
+    skinTypeLabel: t("skinType"), skinType: (skinTypeClear(a) ? SKIN_TYPES[L][a.cosmeticSkinType] || a.cosmeticSkinType : t("typeUnclear")),
     mood: moodFor(a.overallHealthScore), minaName: t("minaName"), minaRole: t("minaRole"), minaText: minaLine(a),
     metricsTitle: t("yourMetrics"),
     metrics: METRICS.map((id) => {
@@ -536,6 +551,7 @@ function resetAll() {
 // ---------- wiring ----------
 function init() {
   for (const b of document.querySelectorAll("[data-lang]")) b.addEventListener("click", () => setLang(b.dataset.lang));
+  $("btn-partial").addEventListener("click", () => { state.error = null; show("results"); });
   for (const b of document.querySelectorAll("[data-go]")) b.addEventListener("click", () => show(b.dataset.go));
   $("btn-start").addEventListener("click", () => show("consent"));
   $("chk-age").addEventListener("change", updateConsent);
