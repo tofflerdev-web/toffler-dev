@@ -4,14 +4,14 @@
 
 import {
   STRINGS, METRIC_NAMES, SKIN_TYPES, BANDS, TIPS, REJECTIONS, LANGS, fill, labelText, PHOTOTYPE_TEXT, UV_KEYS,
-} from "./strings.js?v=20";
-import { drawMina, moodFor, highlights } from "./mina.js?v=20";
-import { PHOTOTYPES, DEFAULT_PHOTOTYPE, UV_LEVELS, DEFAULT_UV, SPF_OPTIONS, sunAdvice } from "./sun.js?v=20";
-import { buildReport } from "./report.js?v=20";
+} from "./strings.js?v=21";
+import { drawMina, moodFor, highlights } from "./mina.js?v=21";
+import { PHOTOTYPES, DEFAULT_PHOTOTYPE, UV_LEVELS, DEFAULT_UV, SPF_OPTIONS, sunAdvice } from "./sun.js?v=21";
+import { buildReport } from "./report.js?v=21";
 import {
   analyse, analyseReal, band, confidenceLevel, rejectionReason, summarise, METRICS,
   MAX_UPLOAD_BYTES, TARGET_LONG_SIDE,
-} from "./scanner.js?v=20";
+} from "./scanner.js?v=21";
 
 const LANG_KEY = "toffler-skin-lang";
 // Cloudflare Turnstile (bot check). The site key is public by design; the secret lives in the relay.
@@ -172,11 +172,15 @@ async function prepareAndAnalyse(raw) {
 // ---------- Turnstile: one fresh token per real scan ----------
 let tsWidget = null;
 let tsWaiter = null;
-function tsSettle(tok) { if (tsWaiter) { const w = tsWaiter; tsWaiter = null; w(tok); } }
-function getTurnstileToken() {
+let tsCode = ""; // why the last check failed, shown small on the error screen
+function tsSettle(tok) { $("ts-hint").hidden = true; if (tsWaiter) { const w = tsWaiter; tsWaiter = null; w(tok); } }
+async function getTurnstileToken() {
+  tsCode = "";
+  // The Cloudflare script loads async: on a slow phone it may arrive after the photo.
+  for (let i = 0; i < 40 && !window.turnstile; i++) await new Promise((r) => setTimeout(r, 250));
   return new Promise((resolve) => {
     const ts = window.turnstile;
-    if (!ts) { resolve(null); return; }
+    if (!ts) { tsCode = "script"; resolve(null); return; }
     tsWaiter = resolve;
     try {
       if (tsWidget === null) {
@@ -184,16 +188,18 @@ function getTurnstileToken() {
           sitekey: TURNSTILE_SITEKEY, execution: "execute", appearance: "interaction-only",
           language: state.lang, action: "skin_scan",
           callback: (tok) => tsSettle(tok),
-          "error-callback": () => tsSettle(null),
-          "expired-callback": () => tsSettle(null),
+          "before-interactive-callback": () => { $("ts-hint").hidden = false; $("ts").scrollIntoView({ block: "center" }); },
+          "after-interactive-callback": () => { $("ts-hint").hidden = true; },
+          "error-callback": (code) => { tsCode = String(code || "error"); tsSettle(null); return true; },
+          "expired-callback": () => { tsCode = "expired"; tsSettle(null); },
         });
       } else {
         ts.reset(tsWidget);
       }
       ts.execute(tsWidget);
-    } catch (e) { tsSettle(null); }
+    } catch (e) { tsCode = "render"; tsSettle(null); }
     // A human may need to tick the box: allow time, then give up cleanly.
-    setTimeout(() => { if (tsWaiter === resolve) tsSettle(null); }, 60000);
+    setTimeout(() => { if (tsWaiter === resolve) { tsCode = "timeout"; tsSettle(null); } }, 120000);
   });
 }
 
@@ -240,7 +246,9 @@ async function runAnalysis(img) {
     const reason = res.status === 400 ? rejectionReason(res.body) : null;
     const isBot = res.status === 403 && res.body && res.body.error && res.body.error.code === "BOT_CHECK";
     const errKey = isBot ? "errBot" : res.status === 429 ? "errBusy" : res.status === 503 ? "errUnavailable" : "errGeneric";
-    $("error-text").textContent = reason ? REJECTIONS[state.lang][reason] : t(errKey);
+    $("error-title").dataset.i18n = isBot ? "errBotTitle" : "errorTitle";
+    $("error-title").textContent = t($("error-title").dataset.i18n);
+    $("error-text").textContent = reason ? REJECTIONS[state.lang][reason] : t(errKey) + (isBot && tsCode ? ` (${tsCode})` : "");
     $("error-text").dataset.reason = reason || "";
     $("error-text").dataset.err = errKey;
     show("error");

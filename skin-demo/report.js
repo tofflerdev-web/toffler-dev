@@ -2,7 +2,7 @@
 // Input is plain data built by app.js, so this file has no language logic and no DOM.
 // The visitor's photo is deliberately NOT part of the report.
 
-import { Page, buildPdf, wrap, textWidth } from "./pdf.js?v=20";
+import { Page, buildPdf, wrap, textWidth } from "./pdf.js?v=21";
 
 const C = {
   ink: "#3d3440", dim: "#85798a", line: "#f1e4dc", bg2: "#fdf1ea",
