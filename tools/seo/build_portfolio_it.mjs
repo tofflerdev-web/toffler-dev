@@ -4,11 +4,11 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 const root = new URL("../../", import.meta.url);
 
 export const KEEP = new Set(["toffler", ".dev", "2", "IT · EN", "petale.example", "casaaurora.example", "Pastel Commerce", "Olympus Stay", "Bordeaux",
-  "#8e2348", "#1f6b73", "#5b4bb7", "B&amp;B", "Italiano", "Privacy", "© 2026 toffler.dev ·", "toffler.dev"]);
+  "#8e2348", "#1f6b73", "#5b4bb7", "B&amp;B", "Italiano", "Privacy", "© 2026 toffler.dev ·", "toffler.dev", "Siti web e assistenti AI a Lecce", "·"]);
 export const IT = {
   "Website templates for small businesses — toffler.dev": "Siti web per B&amp;B e negozi online — toffler.dev",
   "Two ready-made websites for small businesses: a pastel online shop and an image-led B&amp;B site. Scroll the live previews, then we make one yours.":
-    "Siti web pronti da personalizzare per piccole attività: un negozio online e un sito per B&amp;B e affittacamere. Guarda le anteprime e scegli il tuo.",
+    "Siti web per piccole attività, a Lecce e in tutta Italia: un negozio online e un sito per B&amp;B e affittacamere. Guarda le anteprime e scegli il tuo.",
   "Two ready-made websites for small businesses: a pastel online shop and an image-led B&amp;B site.":
     "Siti web pronti da personalizzare per piccole attività: un negozio online e un sito per B&amp;B e affittacamere.",
   "Sections": "Sezioni", "For shops": "Per i negozi", "For stays": "Per i B&amp;B", "Compare": "Confronto", "Process": "Come funziona",
@@ -94,7 +94,7 @@ export function build(src) {
   s = one(s, '<link rel="canonical" href="https://toffler.dev/portfolio/">', '<link rel="canonical" href="https://toffler.dev/it/portfolio">');
   s = one(s, '<meta property="og:url" content="https://toffler.dev/portfolio/">', '<meta property="og:url" content="https://toffler.dev/it/portfolio">');
   s = one(s, '<a class="lang" href="/it/portfolio" hreflang="it" lang="it" aria-label="Italiano">IT</a>', '<a class="lang" href="/portfolio/" hreflang="en" lang="en" aria-label="English">EN</a>');
-  s = one(s, '<a href="/privacy-en">', '<a href="/privacy">');
+  s = one(s, '<a href="/privacy-en">', '<a href="/it/">Siti web e assistenti AI a Lecce</a> · <a href="/privacy">');
   s = s.replaceAll('"img/', '"/portfolio/img/').replaceAll("subject=Website%20template", "subject=Sito%20web");
   const cut = s.split(/(<style>[\s\S]*?<\/style>|<script[^>]*>[\s\S]*?<\/script>|<a class="lang"[^>]*>[^<]*<\/a>)/);
   s = cut.map((p, i) => i % 2 ? p : p
