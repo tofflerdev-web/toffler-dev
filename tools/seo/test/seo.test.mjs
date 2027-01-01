@@ -103,3 +103,17 @@ test("Italian portfolio is up to date, fully translated and paired with the Engl
   for (const i of imgs) assert.ok(existsSync(new URL("." + i, root)), i);
   assert.doesNotMatch(it, /"img\//);
 });
+test("Italian home names Lecce, pairs with the English home, and the Italian pages link to it", () => {
+  const it = rd("it/index.html"), en = rd("index.html");
+  for (const re of [/<html lang="it"/, /<title>[^<]*Lecce/, /<h1>[^<]*Lecce/, /name="description" content="[^"]*Lecce/]) assert.match(it, re);
+  for (const h of [it, en]) {
+    assert.match(h, /hreflang="it" href="https:\/\/toffler\.dev\/it\/"/); assert.match(h, /hreflang="en" href="https:\/\/toffler\.dev\/"/);
+    assert.match(h, /hreflang="x-default" href="https:\/\/toffler\.dev\/"/);
+    JSON.parse(h.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+  }
+  for (const f of ["index.html", "studi.html", "it/portfolio.html"]) { assert.match(rd(f), /<a href="\/it\/"/, f); assert.match(rd(f), /Lecce/, f); }
+  assert.ok(locs.includes("https://toffler.dev/it/"));
+  for (const [, p] of it.matchAll(/href="(\/[^"#]*)"/g)) assert.ok(existsSync(new URL(p === "/" ? "index.html" : file(p.slice(1)), root)), p);
+  // no street address or tax code is public yet: the operator has not decided
+  for (const h of [it, en]) assert.doesNotMatch(h, /streetAddress|PostalAddress|LocalBusiness|[A-Z]{6}\d{2}[A-Z]\d{2}[A-Z]\d{3}[A-Z]/);
+});
